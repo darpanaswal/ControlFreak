@@ -1,0 +1,55 @@
+source_id: li_2025
+title: "Evaluating Adversarial Robustness of Concept Representations in Sparse Autoencoders"
+authors: [Aaron J. Li, Suraj Srinivas, Usha Bhalla, Himabindu Lakkaraju]
+year: 2025
+venue: "arXiv 2505.16004 (v2, Jan 2026); earlier title 'Interpretability Illusions with Sparse Autoencoders'"
+url: "https://arxiv.org/abs/2505.16004"
+evidence_kind: empirical
+summary: >
+  Defines SAE robustness as the stability of SAE latent activations under small
+  input edits and uses a GCG-style search to change a single token. On
+  Gemma2-2B/9B (Gemma Scope) and Llama3-8B (TopK SAEs), one-token edits can
+  roughly double the top-k latent overlap with an unrelated prompt, and
+  activate or deactivate specific latents, while linear probes on the LLM
+  activations show the high-level concept is preserved. Population-level
+  representations are fragile even to non-adversarial synonym swaps.
+findings:
+  - finding_id: li_2025.F1
+    method_families: [sparse_dictionaries]
+    evidence_kind: empirical
+    setting: "Gemma2-9B layer 30, 131k JumpReLU SAE, AdvBench harmful vs benign prompts; one-token replacement or suffix; 200 pairs, 5 runs"
+    finding: >
+      A targeted one-token edit raises the top-k latent overlap between a
+      harmful prompt and an unrelated benign prompt from 27.6% to 53.8%;
+      targeted activation of chosen latents succeeds 65.3% of the time and
+      untargeted deactivation 87.1%. Linear probes on the LLM activations still
+      detect the original concept (no meaningful change in false-negative rate).
+    implication: >
+      SAE latent activations can change while the model's own representation of
+      the concept does not, so latent-level readings are a fragile account of
+      what the model represents and are unsafe as monitors.
+    maps_to: [artifact]
+    control: >
+      Test the stability of the reported latents under paraphrases, synonym
+      swaps and one-token edits that preserve meaning, and compare with a
+      dense probe on the same activations.
+    applies_when: "Claims use specific SAE latents as detectors or monitors of a concept, or interpret latent activations on individual prompts."
+    does_not_apply_when: "Claims are aggregate over large, diverse prompt sets and robustness to perturbation is reported."
+    caveats:
+      - "Adversarial, compute-bounded search; real deployments may face weaker or stronger perturbations."
+    anchor: "Sec. 4, Fig. 2, Table 2"
+  - finding_id: li_2025.F2
+    method_families: [sparse_dictionaries]
+    evidence_kind: empirical
+    setting: "Non-adversarial single-word synonym replacement; several layers and models; cross-model transfer"
+    finding: >
+      Population-level SAE representations change substantially even under
+      non-adversarial synonym replacement; the effect holds across layers and
+      partially transfers across models.
+    implication: "Latent sets reported for individual examples are high-variance; claims need distributions over meaning-preserving variants."
+    maps_to: [artifact]
+    control: "Report top-k latent overlap across meaning-preserving variants of each example."
+    applies_when: "A paper interprets the set of active latents for individual prompts."
+    does_not_apply_when: ""
+    caveats: []
+    anchor: "Sec. 4.3 (non-adversarial robustness, model depth, transferability)"

@@ -1,0 +1,61 @@
+source_id: makelov_2023
+title: "Is This the Subspace You Are Looking for? An Interpretability Illusion for Subspace Activation Patching"
+authors: [Aleksandar Makelov, Georg Lange, Neel Nanda]
+year: 2024
+venue: "ICLR 2024 (arXiv 2311.17030)"
+url: "https://arxiv.org/abs/2311.17030"
+evidence_kind: mixed
+summary: >
+  Shows that patching a low-dimensional subspace can change model outputs as if
+  a feature were changed by activating a dormant pathway: a direction that
+  combines a feature-correlated but causally disconnected component (e.g. in
+  the kernel of an MLP's down-projection) with a dormant component that does
+  affect outputs. Demonstrates this in a toy construction, in the IOI task
+  (a DAS subspace in an MLP the circuit does not use) and in factual recall,
+  where 1-D patches correspond to rank-1 edits, explaining why ROME-style
+  editing works regardless of where facts are localized. Also shows a success
+  case with additional mechanistic validation, and argues residual-stream
+  subspaces are less prone to the illusion.
+findings:
+  - finding_id: makelov_2023.F1
+    method_families: [causal_abstraction]
+    evidence_kind: mixed
+    setting: "1-D subspace activation patching / DAS in GPT-2 small MLP layers on IOI; factual recall with rank-1 edits; distilled mathematical example"
+    finding: >
+      A DAS-found 1-D subspace in an MLP layer that contributes negligibly to
+      the IOI circuit appears to encode name-position information when patched,
+      because the patch activates a dormant direction; 1-D activation patches
+      are approximately equivalent to rank-1 weight edits, which can succeed
+      without the fact being stored in the edited weights.
+    implication: >
+      A successful subspace intervention (or edit) does not show that the model
+      uses that subspace in normal operation; optimizing a subspace for causal
+      effect can create the variable it claims to find.
+    maps_to: [artifact, unused]
+    control: >
+      Decompose the patched direction into its components in and out of the
+      nullspace of downstream weights, check that the subspace varies with the
+      feature on normal inputs, prefer residual-stream subspaces, and validate
+      with mechanistic evidence beyond end-to-end effect.
+    applies_when: "A claim that a subspace or direction 'encodes' or 'mediates' a feature rests on optimized subspace patching (e.g. DAS) or on a successful edit."
+    does_not_apply_when: "Additional mechanistic validation of the subspace's role in unpatched runs is provided."
+    caveats:
+      - "Disputed: Wu et al. (2024) argue these situations are expected properties of distributed representations, not illusions, and that the examples are artifacts of the training/evaluation setup."
+    anchor: "Secs. 3-4, 6; Fig. 1"
+  - finding_id: makelov_2023.F2
+    method_families: [component_attribution]
+    evidence_kind: mixed
+    setting: "Connection between 1-D activation patches and rank-1 model edits in factual recall (Meng et al. 2022; Hase et al. 2023)"
+    finding: >
+      Rank-1 fact edits can work by activating a dormant pathway of an MLP
+      layer regardless of whether the fact is localized there, giving a
+      mechanism for the observed mismatch between localization and editing
+      success.
+    implication: "Editing or steering success at a location is not evidence that the knowledge or behaviour is stored or computed there."
+    maps_to: [alternative]
+    control: "Do not infer localization from edit or steering success; compare against edits at locations where the fact is not localized."
+    applies_when: "A paper argues from successful editing/steering at a component to localization of the edited knowledge."
+    does_not_apply_when: ""
+    caveats:
+      - "See disputed status of makelov_2023.F1."
+    anchor: "Sec. 6"

@@ -1,0 +1,41 @@
+source_id: arcuschin_2025
+title: "Chain-of-Thought Reasoning In The Wild Is Not Always Faithful"
+authors: [Iván Arcuschin, Jett Janiak, Robert Krzyzanowski, Senthooran Rajamanoharan, Neel Nanda, Arthur Conmy]
+year: 2026
+venue: "ICML 2026 (arXiv 2503.08679)"
+url: "https://arxiv.org/abs/2503.08679"
+evidence_kind: empirical
+summary: >
+  Shows unfaithful chain of thought on naturally worded, non-adversarial
+  prompts. On 4,834 anti-symmetric comparative question pairs ('Is X bigger
+  than Y?' / 'Is Y bigger than X?'), 15 frontier models sometimes answer both
+  Yes or both No and produce coherent but inconsistent justifications
+  (Implicit Post-Hoc Rationalization), at rates up to 13% and above zero even
+  for thinking models. Also documents Unfaithful Illogical Shortcuts in hard
+  math problems.
+findings:
+  - finding_id: arcuschin_2025.F1
+    method_families: [self_explanations]
+    evidence_kind: empirical
+    setting: "15 frontier and thinking models (Claude, GPT-4o, Gemini, DeepSeek, Llama, Qwen); 4,834 unambiguous anti-symmetric Yes/No comparative question pairs; 95% bootstrap CIs"
+    finding: >
+      Models give contradictory answers to logically opposite questions while
+      switching facts or reasoning standards in their CoT and never mentioning
+      the question order; unfaithful-pair rates range up to 13.49% (GPT-4o
+      Mini) and remain non-zero for thinking models (DeepSeek R1 0.37%, Sonnet
+      3.7 with thinking 0.04%).
+    implication: >
+      CoT unfaithfulness is not limited to adversarial prompts; any study that
+      reads model reasoning traces as explanations needs a behavioural
+      consistency check.
+    maps_to: [alternative]
+    control: >
+      Use paired, logically related prompts (e.g. order-swapped or negated
+      questions) and check that answers and cited reasons are mutually
+      consistent.
+    applies_when: "A paper interprets reasoning traces of current (including thinking) models as the process behind their answers."
+    does_not_apply_when: "Paired-prompt consistency checks are reported."
+    caveats:
+      - "Measures behavioural faithfulness, which the authors note is necessary but not sufficient for faithfulness of internal computation."
+      - "Some authors are employed by a developer of evaluated models (disclosed)."
+    anchor: "Sec. 2, Fig. 2; Fig. 1 example (Ajay River)"

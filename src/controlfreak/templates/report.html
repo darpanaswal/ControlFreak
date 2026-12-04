@@ -1,0 +1,339 @@
+<title>Falsification Report</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Serif:wght@500&display=swap">
+<style>
+/* Main page: each generalised claim with the empirical claims and theoretical results it rests on as drop-downs
+   (each empirical claim's open risks and the controls to run); then the suggestions, grouped by class (key, routine,
+   minor), each covering every open risk one experiment settles. */
+:root {
+  --bg: #f6f7f8; --surface: #ffffff; --ink: #151a21; --muted: #5d6672; --faint: #8a929d; --line: #e2e5e9;
+  --accent: #1e6a80; --accent-soft: #e3f0f3; --high: #c0392b; --medium: #a86400; --low: #6b7480; --good: #2f7d55;
+  --shade: rgba(16, 20, 24, 0.28);
+  --serif: "IBM Plex Serif", Georgia, "Times New Roman", serif;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101418; --surface: #171c22; --ink: #e7ebef; --muted: #9aa3ae; --faint: #6f7883; --line: #283039;
+    --accent: #6fb7c9; --accent-soft: #19323a; --high: #e06555; --medium: #d9963a; --low: #8b95a1; --good: #57b083;
+    --shade: rgba(0, 0, 0, 0.5); color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101418; --surface: #171c22; --ink: #e7ebef; --muted: #9aa3ae; --faint: #6f7883; --line: #283039;
+  --accent: #6fb7c9; --accent-soft: #19323a; --high: #e06555; --medium: #d9963a; --low: #8b95a1; --good: #57b083;
+  --shade: rgba(0, 0, 0, 0.5); color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 14.5px; line-height: 1.55; overflow-wrap: anywhere; }
+h1, h2, p, ul { margin: 0; }
+ul { padding-left: 18px; }
+a { color: var(--accent); text-underline-offset: 2px; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wrap { max-width: 880px; margin: 0 auto; padding-block: 36px 72px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 28px; }
+.label { font-size: 11px; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); }
+.mono { font-family: var(--mono); font-size: 12.5px; }
+.muted { color: var(--muted); }
+
+header { display: flex; flex-direction: column; gap: 10px; }
+h1 { font-family: var(--serif); font-weight: 500; font-size: clamp(24px, 3.6vw, 32px); line-height: 1.2; text-wrap: balance; }
+.byline { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--muted); font-size: 13.5px; }
+.overview { font-size: 13.5px; color: var(--muted); }
+.overview b { color: var(--ink); font-weight: 600; }
+.guide { font-size: 13.5px; padding: 8px 12px; border-radius: 8px; background: var(--accent-soft); }
+.guide a { font-weight: 500; }
+select { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; max-width: 100%; }
+h2 { font-family: var(--serif); font-weight: 500; font-size: 21px; }
+
+.claims { display: flex; flex-direction: column; gap: 14px; }
+.gc { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; scroll-margin-top: 16px; }
+.meta { display: flex; flex-wrap: wrap; gap: 2px 10px; color: var(--muted); font-size: 12.5px; }
+.stated { font-size: 15.5px; line-height: 1.45; }
+.why { color: var(--muted); font-size: 13.5px; }
+.block { display: flex; flex-direction: column; gap: 6px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--low); flex: none; }
+.dot.high { background: var(--high); } .dot.medium { background: var(--medium); } .dot.none { background: var(--good); }
+
+/* an empirical claim or theoretical result, as a drop-down */
+.items { display: flex; flex-direction: column; gap: 6px; }
+details.item { border: 1px solid var(--line); border-radius: 8px; background: var(--bg); scroll-margin-top: 16px; }
+details.item.flash { box-shadow: 0 0 0 2px var(--accent); }
+details.item > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 10px auto minmax(0, 1fr) auto; gap: 2px 10px; align-items: baseline; padding: 8px 12px; }
+details.item > summary::-webkit-details-marker { display: none; }
+details.item > summary .dot { align-self: center; }
+details.item > summary .id { font-family: var(--mono); font-size: 12.5px; color: var(--accent); }
+details.item > summary .t { font-size: 14px; }
+details.item > summary .n { color: var(--muted); font-size: 12.5px; white-space: nowrap; }
+details.item > summary .n::after { content: " ▸"; }
+details.item[open] > summary .n::after { content: " ▾"; }
+details.item > summary:hover .t { color: var(--accent); }
+details.item.theory > summary .dot { background: transparent; border: 1px dashed var(--low); }
+.body { display: flex; flex-direction: column; gap: 12px; padding: 4px 14px 14px 32px; border-top: 1px solid var(--line); }
+@media (max-width: 640px) {
+  details.item > summary { grid-template-columns: 10px auto minmax(0, 1fr); }
+  details.item > summary .n { grid-column: 3; }
+  .body { padding-left: 14px; }
+}
+blockquote { margin: 0; padding-left: 12px; border-left: 2px solid var(--line); color: var(--muted); font-style: italic; font-size: 13.5px; }
+blockquote cite { display: block; font-style: normal; font-size: 12px; color: var(--faint); margin-top: 2px; }
+.row-top { display: flex; justify-content: space-between; align-items: baseline; gap: 6px 12px; flex-wrap: wrap; }
+.verdict { font-size: 12px; font-weight: 600; padding: 1px 9px; border-radius: 10px; border: 1px solid currentColor; white-space: nowrap; }
+.v-fragile, .v-overextended { color: var(--high); }
+.v-partially_supported, .v-underspecified { color: var(--medium); }
+.v-supported { color: var(--good); }
+.v-not_assessable { color: var(--low); }
+.risk { display: grid; grid-template-columns: 10px minmax(0, 1fr); gap: 0 10px; padding: 10px 0; border-top: 1px solid var(--line); }
+.risk .dot { margin-top: 7px; }
+.risk-name { font-weight: 600; }
+.risk-name span { font-weight: 400; color: var(--muted); font-size: 12.5px; margin-left: 6px; }
+.control { margin-top: 6px; padding: 7px 10px; background: var(--accent-soft); border-radius: 7px; font-size: 13.5px; }
+.control b { font-weight: 600; }
+.control ul { margin-top: 2px; }
+.flag { color: var(--high); }
+
+/* suggestions: groups of open risks */
+.refs { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+.cid { border: 1px solid var(--line); background: var(--bg); border-radius: 10px; padding: 0 7px; cursor: pointer; font-family: var(--mono); font-size: 12px; color: var(--accent); }
+.cid:hover { border-color: var(--accent); }
+h3.cls { font-size: 15px; font-weight: 600; display: flex; align-items: baseline; gap: 8px; margin: 0; }
+h3.cls .count { color: var(--muted); font-weight: 400; font-size: 13px; }
+.cls-block { display: flex; flex-direction: column; gap: 8px; }
+.slink { font-size: 12.5px; margin-left: 6px; white-space: nowrap; }
+.tag { font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; padding: 0 6px; border-radius: 8px; border: 1px solid currentColor; }
+.tag.key { color: var(--high); } .tag.routine { color: var(--accent); } .tag.secondary { color: var(--medium); } .tag.minor, .tag.unsorted { color: var(--low); }
+.groups { display: flex; flex-direction: column; gap: 10px; }
+.group { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; scroll-margin-top: 16px; }
+.group.flash { box-shadow: 0 0 0 2px var(--accent); }
+.ghead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.ghead .mono { color: var(--accent); }
+.gtitle { font-weight: 600; }
+.group .risk:first-child { border-top: 0; }
+details.minor > .groups { margin-top: 8px; }
+details.minor > summary { cursor: pointer; list-style: none; }
+details.minor > summary::-webkit-details-marker { display: none; }
+details.minor > summary h3::after { content: " ▸"; color: var(--muted); }
+details.minor[open] > summary h3::after { content: " ▾"; }
+
+footer { color: var(--faint); font-size: 12.5px; }
+details.unmapped { border-top: 1px solid var(--line); padding-top: 12px; color: var(--muted); font-size: 13.5px; }
+details.unmapped > summary { cursor: pointer; }
+details.unmapped .risk-name { color: var(--ink); }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+<!--BODY-->
+<div class="wrap">
+  <header>
+    <div id="picker"></div>
+    <span class="label">Falsification report</span>
+    <h1 id="title"></h1>
+    <div class="byline" id="byline"></div>
+    <p class="overview" id="overview"></p>
+    <p class="guide">Open an empirical claim under a generalised claim to see its open risks and the controls to run, or <a href="#suggestions">go to the suggestions</a>: the same risks grouped by the kind of check, key checks first.</p>
+  </header>
+  <main class="claims" id="claims" aria-label="Claims"></main>
+  <section id="suggestions" class="block" aria-labelledby="h-sug">
+    <h2 id="h-sug">Suggestions</h2>
+    <p class="why">Every open risk, grouped with the risks that call for the same kind of check, each shown as assessed for its claim. <b>Key</b>: a plausible outcome could overturn a claim the paper relies on. <b>Routine</b>: standard checks expected of any paper using these methods. <b>Secondary</b>: experiments that could only weaken a result the main conclusions do not rest on, or narrow one they do. <b>Minor</b>: no new result needed.</p>
+    <div class="block" id="sugg"></div>
+  </section>
+  <details class="unmapped" id="unmapped" hidden><summary></summary><div id="unmapped-list"></div></details>
+  <footer id="footer"></footer>
+</div>
+
+<script type="application/json" id="payload">__DATA__</script>
+<script>
+(function () {
+  "use strict";
+  const D = JSON.parse(document.getElementById("payload").textContent);
+  const OPEN = new Set(["unaddressed", "partially_addressed", "unclear"]);
+  const SEVW = { high: 3, medium: 2, low: 1, none: 0 };
+  const VERDICT = { fragile: "Fragile", overextended: "Overextended", partially_supported: "Partially supported",
+    supported: "Supported", underspecified: "Underspecified", not_assessable: "Not assessable" };
+  const STATUS = { unaddressed: "not addressed", partially_addressed: "partly addressed", unclear: "unclear" };
+  const IMPORTANCE = { headline: "Headline", supporting: "Supporting", minor: "Minor" };
+  const state = { p: 0 };
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+  const riskName = (rid) => (D.risks[rid] && D.risks[rid].name) || rid.replace(/_/g, " ");
+  const paper = () => D.papers[state.p];
+  const claimOf = (p, cid) => p.claims.find((c) => c.claim_id === cid);
+  const recordOf = (p, cid) => p.judgements.find((j) => j.claim_id === cid) || { assessments: [] };
+  // Priority: the judge's severity (threat to the empirical claim) weighted by the claim's role in the generalised
+  // claims that rest on it and their importance (computed by the pipeline).
+  const prio = (cid, a) => (paper().priority || {})[cid + "|" + a.risk_id] || a.severity;
+  const sugOf = (cid, a) => { const id = (paper().suggestion_of || {})[cid + "|" + a.risk_id]; return (paper().suggestions || []).find((t) => t.suggestion_id === id); };
+  const CLASS = { key: "Key suggestions", routine: "Routine checks across the paper", secondary: "Experiments on secondary results", minor: "Minor", unsorted: "Not grouped" };
+  const CLASS_TAG = { key: "key", routine: "routine", secondary: "secondary", minor: "minor", unsorted: "not grouped" };
+  const COLLAPSED = new Set(["secondary", "minor"]);
+  const openOf = (j) => j.assessments.filter((a) => OPEN.has(a.status))
+    .sort((a, b) => SEVW[prio(j.claim_id, b)] - SEVW[prio(j.claim_id, a)] || SEVW[b.severity] - SEVW[a.severity]);
+
+  function refs(ids) {
+    const fs = (ids || []).map((fid) => D.findings[fid]).filter(Boolean);
+    const seen = new Set();
+    const links = fs.filter((f) => !seen.has(f.source_id) && seen.add(f.source_id))
+      .map((f) => `<a href="${esc(f.url)}" target="_blank" rel="noopener" title="${esc(f.title)}">${esc(f.cite)}</a>`);
+    return links.length ? `<div class="refs">References: ${links.join(", ")}</div>` : "";
+  }
+
+  // A control adapted from findings (with their references) or from the risk's general controls; the general
+  // controls as they are only when the judge gave none.
+  function controlHtml(text, source, basis) {
+    if (!text) return "";
+    if (source === "general_unadapted")
+      return `<b>General controls</b> <span class="why">(not adapted to this paper)</span><ul>${text.split("\n").map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
+    if (source === "general")
+      return `${esc(text)}<div class="refs">Adapted from the risk's general controls</div>`;
+    return `${esc(text)}${refs(basis)}`;
+  }
+
+  function itemBody(p, c) {
+    const theory = c.kind === "theoretical_result";
+    const j = recordOf(p, c.claim_id), open = openOf(j);
+    const risks = open.map((a) => `<div class="risk"><span class="dot ${prio(c.claim_id, a)}" aria-hidden="true"></span><div>
+        <div class="risk-name" title="${esc((D.risks[a.risk_id] || {}).definition || "")}">${esc(riskName(a.risk_id))}<span>${prio(c.claim_id, a)} priority · ${a.severity} threat to this claim · ${STATUS[a.status]}</span>${(() => { const t = sugOf(c.claim_id, a); return t ? `<a class="slink" href="#${t.suggestion_id}" data-gotos="${t.suggestion_id}"><span class="tag ${t.class}">${CLASS_TAG[t.class] || t.class}</span> ${t.suggestion_id}</a>` : ""; })()}</div>
+        <p>${esc(a.rationale)}</p>
+        ${a.recommended_test ? `<div class="control">${a.control_source === "general_unadapted" ? "" : "<b>Control:</b> "}${controlHtml(a.recommended_test, a.control_source, a.test_basis)}</div>` : ""}
+      </div></div>`).join("");
+    return `${c.quote ? `<blockquote>“${esc(c.quote)}”<cite>${esc(c.location)}${c.quote_found === false ? ` · <span class="flag">quote not found in the paper text</span>` : ""}</cite></blockquote>` : ""}
+      ${(c.evidence || []).length ? `<div class="block"><span class="label">${theory ? "Argument" : "Evidence"} in the paper</span><ul>${c.evidence.map((e) => `<li>${esc(e)}</li>`).join("")}</ul></div>` : ""}
+      ${theory ? `<p class="muted">Theoretical results are not assessed for risks.</p>` : j.judge_error ? `<p class="flag">Not judged: the judge call failed (${esc(j.judge_error)}). Run the same command again to judge this claim.</p>` : `<div class="block">
+        <div class="row-top"><span class="label">Risks and controls · ${open.length}</span>${j.claim_verdict ? `<span class="verdict v-${j.claim_verdict}">${VERDICT[j.claim_verdict] || ""}</span>` : ""}</div>
+        ${j.verdict_rationale ? `<p class="why">${esc(j.verdict_rationale)}</p>` : ""}
+        ${risks || `<p class="why">No open risks.</p>`}</div>`}`;
+  }
+
+  function item(p, cid, role) {
+    const c = claimOf(p, cid);
+    if (!c) return "";
+    const theory = c.kind === "theoretical_result";
+    const open = theory ? [] : openOf(recordOf(p, cid));
+    const top = open.length ? prio(cid, open[0]) : "none";
+    const failed = !theory && recordOf(p, cid).judge_error;
+    const n = (role ? role + " · " : "") + (theory ? "theoretical result" : failed ? "not judged" : open.length ? plural(open.length, "open risk") : "no open risks");
+    return `<details class="item${theory ? " theory" : ""}" data-cid="${cid}">
+      <summary><span class="dot ${theory ? "" : top}" aria-hidden="true"></span><span class="id">${cid}</span><span class="t">${esc(c.text)}</span><span class="n">${n}</span></summary>
+      <div class="body">${itemBody(p, c)}</div></details>`;
+  }
+
+  function renderHeader() {
+    const p = paper();
+    if (D.papers.length > 1) {
+      $("picker").innerHTML = `<select id="paper-select" aria-label="Paper">${D.papers.map((x, i) => `<option value="${i}" ${i === state.p ? "selected" : ""}>${esc(x.title)}</option>`).join("")}</select>`;
+      $("paper-select").addEventListener("change", (e) => { state.p = +e.target.value; render(); });
+    }
+    $("title").textContent = p.title;
+    const authors = (p.authors || []).length > 3 ? p.authors.slice(0, 3).join(", ") + " et al." : (p.authors || []).join(", ");
+    $("byline").innerHTML = [p.venue, authors].filter(Boolean).map((s) => `<span>${esc(s)}</span>`).join("") +
+      (p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">Paper</a>` : "");
+    const n = (k) => p.claims.filter((c) => c.kind === k).length;
+    const risks = p.claims.filter((c) => c.kind === "empirical").reduce((s, c) => s + openOf(recordOf(p, c.claim_id)).length, 0);
+    const byClass = (cls) => (p.suggestions || []).filter((t) => t.class === cls).length;
+    const sug = [["key", "key"], ["routine", "routine"], ["secondary", "secondary"], ["minor", "minor"], ["unsorted", "not grouped"]]
+      .filter(([c]) => byClass(c)).map(([c, w]) => `${byClass(c)} ${w}`).join(", ");
+    $("overview").innerHTML = `<b>${plural(n("generalised"), "generalised claim")}</b>, resting on ${plural(n("empirical"), "empirical claim")} ` +
+      `(${plural(risks, "open risk")})${n("theoretical_result") ? ` and ${plural(n("theoretical_result"), "theoretical result")}` : ""}.` +
+      ((p.suggestions || []).length ? ` <b>${plural(p.suggestions.length, "suggestion")}</b>: ${sug}.` : "");
+    $("footer").textContent = `Risk library v${p.library_version}${p.date ? " · " + new Date(p.date).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : ""}`;
+  }
+
+  function renderClaims() {
+    const p = paper();
+    const gens = p.claims.filter((c) => c.kind === "generalised");
+    const linked = new Set(gens.flatMap((c) => c.rests_on || []));
+    const cards = gens.map((c) => `<article class="gc" id="gc-${c.claim_id}">
+        <div class="meta"><span class="mono">${c.claim_id}</span><span>${IMPORTANCE[c.importance] || ""}</span><span>${esc(c.location)}</span></div>
+        <p class="stated">${esc(c.text)}</p>
+        <div class="block"><span class="label">Rests on</span>
+          ${(c.rests_on || []).length ? `<div class="items">${c.rests_on.map((id) => item(p, id, (c.rests_on_roles || {})[id])).join("")}</div>` : `<p class="why">The paper reports no evidence of its own for this claim.</p>`}</div>
+      </article>`);
+    const rest = p.claims.filter((c) => c.kind !== "generalised" && !linked.has(c.claim_id));
+    if (rest.length) cards.push(`<article class="gc" id="unlinked">
+        <p class="stated">${gens.length ? "Claims no generalised claim rests on" : "Claims"}</p>
+        <div class="items">${rest.map((c) => item(p, c.claim_id)).join("")}</div></article>`);
+    $("claims").innerHTML = cards.join("") || `<p class="muted">The extraction found no claims in this paper.</p>`;
+  }
+
+  // A group's open risks, each exactly as its judge wrote it (rationale, priority, threat, control, references).
+  function memberRow(p, iid) {
+    const k = iid.indexOf("-"), cid = iid.slice(0, k), rid = iid.slice(k + 1);
+    const a = recordOf(p, cid).assessments.find((x) => x.risk_id === rid);
+    if (!a) return "";
+    return `<div class="risk"><span class="dot ${prio(cid, a)}" aria-hidden="true"></span><div>
+        <div class="risk-name"><button class="cid" data-goto="${cid}" title="${esc((claimOf(p, cid) || {}).text)}">${cid}</button> ${esc(riskName(rid))}<span>${prio(cid, a)} priority · ${a.severity} threat to this claim · ${STATUS[a.status]}</span></div>
+        <p>${esc(a.rationale)}</p>
+        ${a.recommended_test ? `<div class="control">${a.control_source === "general_unadapted" ? "" : "<b>Control:</b> "}${controlHtml(a.recommended_test, a.control_source, a.test_basis)}</div>` : ""}
+      </div></div>`;
+  }
+
+  function suggestionRow(p, t) {
+    return `<article class="group" id="${t.suggestion_id}">
+        <div class="ghead"><span class="mono">${t.suggestion_id}</span><span class="gtitle">${esc(t.title)}</span>
+          <span class="muted">${plural(t.issue_ids.length, "open risk")} · ${plural(t.claim_ids.length, "claim")}</span></div>
+        ${t.why ? `<p class="why">${esc(t.why)}</p>` : ""}
+        <div>${t.issue_ids.map((iid) => memberRow(p, iid)).join("")}</div>
+      </article>`;
+  }
+
+  function renderSuggestions() {
+    const p = paper(), all = p.suggestions || [];
+    const blocks = Object.keys(CLASS).map((cls) => {
+      const items = all.filter((t) => t.class === cls);
+      if (!items.length) return "";
+      const title = `<h3 class="cls"><span class="tag ${cls}">${CLASS_TAG[cls]}</span>${CLASS[cls]}<span class="count">${items.length}</span></h3>`;
+      const list = `<div class="groups">${items.map((t) => suggestionRow(p, t)).join("")}</div>`;
+      return COLLAPSED.has(cls) ? `<details class="minor cls-block" id="${cls}-block"><summary>${title}</summary>${list}</details>`
+        : `<div class="cls-block">${title}${list}</div>`;
+    }).join("");
+    $("sugg").innerHTML = blocks || `<p class="muted">No open risks.</p>`;
+  }
+
+  // For the library's maintainers: issues the judge found that fit none of the risks. Not risks of the claims.
+  function renderUnmapped() {
+    const u = paper().unmapped || [];
+    $("unmapped").hidden = !u.length;
+    $("unmapped").querySelector("summary").textContent = `${plural(u.length, "issue")} outside the risk library (for its maintainers)`;
+    $("unmapped-list").innerHTML = u.map((g) => `<div class="risk"><span class="dot" aria-hidden="true"></span><div>
+        <div class="risk-name">${esc(g.name)}<span>${esc(g.claim_id)}</span></div><p>${esc(g.description)}</p>
+        ${g.why_not_covered ? `<p class="why">${esc(g.why_not_covered)}</p>` : ""}</div></div>`).join("");
+  }
+
+  function gotoClaim(cid) {
+    const el = document.querySelector(`details.item[data-cid="${CSS.escape(cid)}"]`) || $("gc-" + cid);
+    if (!el) return;
+    if (el.tagName === "DETAILS") el.open = true;
+    el.scrollIntoView({ block: "start" });
+    el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1200);
+  }
+  function gotoSuggestion(id) {
+    const el = $(id);
+    if (!el) return;
+    const d = el.closest("details");
+    if (d) d.open = true;
+    el.scrollIntoView({ block: "start" });
+    el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1200);
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-goto]");
+    if (b) gotoClaim(b.dataset.goto);
+    const s = e.target.closest("[data-gotos]");
+    if (s) { e.preventDefault(); gotoSuggestion(s.dataset.gotos); }
+  });
+
+  function render() { renderHeader(); renderClaims(); renderSuggestions(); renderUnmapped(); }
+  render();
+  const linked = decodeURIComponent(location.hash.slice(1));  // #C3 opens that item
+  if (linked && claimOf(paper(), linked)) gotoClaim(linked);
+  else if (/^S\d+$/.test(linked)) gotoSuggestion(linked);
+})();
+</script>

@@ -1,0 +1,58 @@
+source_id: heindrich_2025
+title: "Do Sparse Autoencoders Generalize? A Case Study of Answerability"
+authors: [Lovis Heindrich, Philip Torr, Fazl Barez, Veronika Thost]
+year: 2025
+venue: "ICML 2025 Workshop on Reliable and Responsible Foundation Models"
+url: "https://arxiv.org/abs/2502.19964"
+evidence_kind: empirical
+summary: >
+  Selects Gemma Scope SAE features (Gemma 2, layers 20 and 31) that detect
+  answerability on SQuAD and compares their out-of-distribution transfer with
+  residual-stream linear probes on four OOD datasets (two self-built). In
+  domain, probes beat single SAE features; out of domain, both vary from near
+  random to strong depending on the dataset, and the standard feature-selection
+  procedure misses generalizing features that exist.
+findings:
+  - finding_id: heindrich_2025.F1
+    method_families: [sparse_dictionaries, probing]
+    evidence_kind: empirical
+    setting: "1-sparse SAE probes and residual linear probes trained on SQuAD (2k) and evaluated on IDK, BoolQ, Equation, Celebrity; Gemma 2 layer 31 and 20"
+    finding: >
+      SAE features selected on SQuAD transfer well to some OOD datasets
+      (Equation, IDK, Celebrity) and almost at chance to BoolQ; residual
+      probes reach 85-90% in domain but also generalize unevenly (poor on
+      Celebrity). Training on BoolQ instead makes generalization considerably
+      worse. Results on mild prompt variations of SQuAD look fine, hiding the
+      OOD failure.
+    implication: >
+      A feature or probe that 'represents concept X' on one dataset may encode
+      a dataset-specific correlate; claims of an abstract concept need
+      evaluation on genuinely different distributions.
+    maps_to: [scope]
+    control: >
+      Evaluate the selected feature or probe on several out-of-distribution
+      datasets that express the concept differently (not just prompt
+      paraphrases), and report each separately.
+    applies_when: "A paper claims an SAE feature or probe captures an abstract concept from results on one dataset or close variants."
+    does_not_apply_when: "Multiple structurally different OOD evaluations are reported."
+    caveats:
+      - "Single model family (Gemma 2) and one concept (answerability); workshop paper."
+    anchor: "Sec. 5, Figs. 1 and 3; Appendix B.2 (prompt variations)"
+  - finding_id: heindrich_2025.F2
+    method_families: [sparse_dictionaries]
+    evidence_kind: empirical
+    setting: "Top SAE features selected by 5-fold CV on the training set; combinations of 1-5 features; cosine similarity between features and probes"
+    finding: >
+      Good features exist for each OOD dataset when selected on that dataset,
+      but they are different features from those selected on SQuAD; combining
+      top features improves in-domain but not OOD accuracy; top SAE features
+      are mutually dissimilar and dissimilar to the probe direction.
+    implication: >
+      Which feature is reported as 'the' concept feature depends on the
+      selection dataset; feature identity is not stable across distributions.
+    maps_to: [selection]
+    control: "Select features on one distribution and report held-out performance on others; report how many candidate features were screened."
+    applies_when: "A specific SAE latent is selected by searching many latents for the best score on one dataset."
+    does_not_apply_when: ""
+    caveats: []
+    anchor: "Sec. 5 'Top Features', 'SAE Feature Combinations', 'Feature Similarity', Figs. 4-5"

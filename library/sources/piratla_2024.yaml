@@ -1,0 +1,55 @@
+source_id: piratla_2024
+title: "Estimation of Concept Explanations Should be Uncertainty Aware"
+authors: [Vihari Piratla, Juyeon Heo, Katherine Collins, Sukriti Singh, Adrian Weller]
+year: 2024
+venue: "arXiv 2312.08063 (v2, Apr 2024)"
+url: "https://arxiv.org/abs/2312.08063"
+evidence_kind: mixed
+summary: >
+  Identifies sources of uncertainty in concept-explanation pipelines (concepts
+  missing from the probe set, concepts hard to recognize or not encoded by the
+  model) that make standard point estimates noisy and dependent on the probe
+  dataset and concept set. Proves that with a standard linear estimator,
+  irrelevant concepts become increasingly likely to outrank relevant ones as
+  the concept set grows, and that irrelevant-only concept sets still receive
+  non-zero importance. Proposes a Bayesian, uncertainty-aware estimator
+  (U-ACE).
+findings:
+  - finding_id: piratla_2024.F1
+    method_families: [component_attribution]
+    evidence_kind: theoretical
+    setting: "Linear model y = w^T x; concept activation vectors with estimation noise; over-complete and under-complete concept sets"
+    finding: >
+      With a standard (OLS) linear estimator, the probability that an irrelevant
+      concept is ranked more important than a relevant one rises rapidly with
+      the number of concepts; when the concept set contains only irrelevant
+      concepts, the estimator still assigns significantly non-zero importance.
+    implication: >
+      Concept importance rankings over large concept banks can be dominated by
+      noise; point estimates without uncertainty overstate what was learned.
+    maps_to: [chance]
+    control: >
+      Report uncertainty (posterior or bootstrap intervals) on concept
+      importances, and include known-irrelevant concepts as a null to calibrate
+      what a 'non-zero' importance means.
+    applies_when: "Concept importances are estimated over many candidate concepts and reported as point values or rankings."
+    does_not_apply_when: "Intervals or a null concept set are reported."
+    caveats:
+      - "Stylized linear setting; the authors support it with experiments on two controlled and three real datasets."
+    anchor: "Sec. 3.2 (Proposition 2, Corollary 1, Proposition 3)"
+  - finding_id: piratla_2024.F2
+    method_families: [component_attribution]
+    evidence_kind: empirical
+    setting: "TCAV-style and posthoc concept-bottleneck explanations (O-CBM, Y-CBM) on vision models with CLIP-specified concepts"
+    finding: >
+      Concept explanations for the same model vary with the choice of probe
+      dataset and concept set; modelling uncertainty in concept activations
+      makes explanations more robust to these train-time choices.
+    implication: "Without uncertainty modelling, concept explanations conflate the model with the estimation pipeline."
+    maps_to: [artifact]
+    control: "Re-estimate explanations under different probe datasets and concept sets and report variability."
+    applies_when: "Concept explanations are reported from a single probe dataset and concept list."
+    does_not_apply_when: ""
+    caveats:
+      - "Vision/CLIP setting; the uncertainty argument is general."
+    anchor: "Sec. 2 'Noisy explanations'; Secs. 5-6 (not read in full)"

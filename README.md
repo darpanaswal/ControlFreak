@@ -1,0 +1,91 @@
+# ControlFreak
+
+ControlFreak checks the claims of an interpretability paper against a library of
+methodological risks, and the controls published work recommends for them. It
+extracts the paper's claims, finds the risks that could undermine each empirical
+claim, judges whether the paper rules each one out, and reports the missing
+controls by priority.
+
+It runs on Claude: through your Claude Code login (a Claude subscription works,
+no API key needed), or through the Anthropic API.
+
+## Install
+
+```bash
+pip install controlfreak-1.0.0-py3-none-any.whl    # or: pip install .  in this repository
+pip install "controlfreak[api]"                     # only for --provider api
+controlfreak install                                # the Claude Code skill (optional)
+```
+
+The default provider calls `claude -p`, so [Claude Code](https://claude.com/claude-code)
+must be installed and logged in (run `claude` once).
+
+## Use
+
+From Claude Code, with the skill installed, in the folder that holds the paper:
+
+> Diagnose the paper paper.pdf
+
+From the command line:
+
+```bash
+controlfreak --report paper.pdf      # steps 1-6: the full diagnosis and its report
+controlfreak --analysis paper.pdf    # steps 1-4: claims and judgements only
+```
+
+| Mode | Steps | Model calls | Output |
+|---|---|---|---|
+| `--analysis` | 1. claim extraction, 2. routing to risks, 3. finding retrieval, 4. judging | one per paper, plus one per empirical claim | `claims.jsonl`, `routes.jsonl`, `context/`, `judgements.jsonl` |
+| `--report` | the above, then 5. consolidation and 6. aggregation | plus one per paper | also `report.html`, `report.md`, `issues.jsonl`, `suggestions.jsonl`, `gaps.jsonl` |
+
+A paper is a PDF, a text file, or a folder holding one. Several papers can be
+given at once. Output goes to `<stem>_controlfreak/` next to a paper file
+(`--out` or `--out-root` to change it). Finished work is kept: running the same
+command again only makes the missing calls, so `--report` after `--analysis`
+only adds steps 5 and 6.
+
+### Providers
+
+| `--provider` | Calls Claude through | Needs |
+|---|---|---|
+| `claude-code` (default) | `claude -p`, one headless call per request | a logged-in Claude Code |
+| `api` | the Anthropic API | `ANTHROPIC_API_KEY`, `pip install "controlfreak[api]"` |
+
+Both use Claude Haiku 5.5 at medium reasoning effort (`--model`, `--effort` to
+change), make up to 8 calls in parallel (`--workers`), and cache each paper's
+text across its judge calls. At a usage limit, or when the login or key cannot
+be used, the run stops with exit status 75. Run the same command again to
+continue, or add `--wait-on-limit` to wait for the reset.
+
+To check the claims by hand before they are judged, run with
+`--stop-after extract`, edit `claims.jsonl`, then run again: edited claims are
+routed and judged again.
+
+## What is in this repository
+
+| Folder | Contents |
+|---|---|
+| [`prompts/`](prompts/) | The system instructions of the three LLM steps, and [`full/`](prompts/full/) with what the model receives. See [`prompts/README.md`](prompts/README.md). |
+| [`library/`](library/) | The findings library: [`taxonomy.yaml`](library/taxonomy.yaml) (method families, claim types, risks with their general controls) and [`sources/`](library/sources/) (one file per source paper, with its findings). |
+| [`src/controlfreak/`](src/controlfreak/) | The code. |
+| [`skill/`](skill/) | The Claude Code skill. |
+| [`tests/`](tests/) | Offline tests (no model calls): `python3 -m unittest discover -s tests`. |
+
+## The findings library
+
+Each risk is routed by claim type alone. Method-specific knowledge lives in the
+findings: each source file lists what a paper showed, the method families it
+was shown for, the risks it is evidence for, and the control it recommends.
+For each candidate risk of a claim, the judge sees up to five findings: those
+for the claim's own method family, then for other families in the same group,
+then those that apply to any method. When no finding fits, it adapts the
+risk's general controls instead.
+
+To add a source, write `library/sources/<source_id>.yaml` following an existing
+file, then validate the library and rebuild its index:
+
+```bash
+controlfreak library                             # validate, write library/index.json
+controlfreak library --page library.html         # also a browsable page of the library
+controlfreak instructions --write prompts/full   # after changing the taxonomy or a prompt
+```

@@ -1,0 +1,56 @@
+source_id: hewitt_manning_2019
+title: "A Structural Probe for Finding Syntax in Word Representations"
+authors: [John Hewitt, Christopher D. Manning]
+year: 2019
+venue: "NAACL 2019"
+url: "https://aclanthology.org/N19-1419/"
+evidence_kind: empirical
+summary: >
+  Proposes a structural probe: a linear map under which squared distances
+  between word vectors approximate parse-tree distances (and squared norms
+  approximate tree depth). ELMo and BERT embed parse trees far better than
+  baselines, in a low-rank subspace. The strongest baseline is a randomly
+  initialized BiLSTM over non-contextual embeddings (PROJ0), which recovers a
+  substantial part of the tree structure with no training.
+findings:
+  - finding_id: hewitt_manning_2019.F1
+    method_families: [probing]
+    evidence_kind: empirical
+    setting: "Structural distance/depth probes on PTB WSJ; baselines LINEAR, ELMO0, DECAY0 and PROJ0 (random BiLSTM over ELMO0)"
+    finding: >
+      The untrained PROJ0 baseline reaches UUAS 59.8 and depth Spearman 0.75,
+      clearly above the position-only baseline (UUAS 48.9) and the
+      non-contextual ELMO0 (26.8), though below ELMo layer 1 (77.0) and
+      BERT-large layer 16 (82.5).
+    implication: >
+      Random contextualization already yields probe-recoverable structure, so
+      the evidence for learned syntax is the gap to the random baseline, not the
+      absolute score. The paper is an example of the control done right.
+    maps_to: [untrained]
+    control: >
+      Include a random-weight version of the probed architecture (same width,
+      same input embeddings) and a position-only baseline; report the gap.
+    applies_when: "Probing claims about structure in contextual representations."
+    does_not_apply_when: "Random-weight and position-only baselines are already reported."
+    caveats:
+      - "The paper itself reports these baselines; the finding shows what a missing baseline would hide."
+    anchor: "Sec. 3 'Baselines', Table 1, Sec. 4"
+  - finding_id: hewitt_manning_2019.F2
+    method_families: [probing]
+    evidence_kind: argued
+    setting: "Choice of probe family and hypothesis (linear distance metric, rank k)"
+    finding: >
+      The authors restrict the probe to a linear distance metric so it cannot
+      simply 'learn to parse', and note that a deep probe would almost surely
+      score higher; probe complexity, task and hypothesis trade off, and gains
+      saturate at rank 64-128.
+    implication: >
+      What a probe shows depends on the probe class; a claim must state the
+      probe family and why its capacity is restricted enough to attribute
+      success to the representation.
+    maps_to: [artifact, ill_posed]
+    control: "Report probe capacity (e.g. rank sweep) and compare against a more and a less expressive probe on the same baselines."
+    applies_when: "A probing claim does not specify or justify the probe's capacity."
+    does_not_apply_when: ""
+    caveats: []
+    anchor: "Sec. 4.1 (Fig. 5), Sec. 5 'Probing tasks and limitations'"

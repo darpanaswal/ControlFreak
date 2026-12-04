@@ -1,0 +1,70 @@
+source_id: ravichander_2021
+title: "Probing the Probing Paradigm: Does Probing Accuracy Entail Task Relevance?"
+authors: [Abhilasha Ravichander, Yonatan Belinkov, Eduard Hovy]
+year: 2021
+venue: "EACL 2021"
+url: "https://arxiv.org/abs/2005.00719"
+evidence_kind: empirical
+summary: >
+  Trains NLI sentence encoders on control datasets in which a linguistic
+  property (tense, subject number, object number) is constant and therefore
+  useless for the task, and shows the property is still probed with ~80%
+  accuracy, comparable to models for which it could be useful. Much of the
+  probe accuracy comes from pretrained word embeddings. A synthetic task shows
+  that properties distributed as pure noise are still encoded far above
+  chance. Concludes that probing cannot show that a model uses a property.
+findings:
+  - finding_id: ravichander_2021.F1
+    method_families: [probing]
+    evidence_kind: empirical
+    setting: "CBOW and BiLSTM NLI encoders on MultiNLI vs property-controlled MultiNLI partitions; 1-layer MLP probes; probing data lexically split"
+    finding: >
+      Encoders trained on data where the property cannot help the task (PT)
+      give probing accuracies similar to encoders trained on downsampled
+      standard data (DS), e.g. tense ~82% in both.
+    implication: >
+      High probe accuracy shows information is decodable, not that the model
+      uses it; probe results cannot support claims about what a model relies
+      on.
+    maps_to: [unused]
+    control: >
+      Back 'the model uses X' claims with interventions (ablation, amnesic
+      projection, activation patching) showing behaviour changes when X is
+      removed or altered; use task-controlled training data where feasible.
+    applies_when: "A probe result is used to claim the model relies on, uses, or computes with a property."
+    does_not_apply_when: "The claim is only that the property is linearly decodable."
+    caveats:
+      - "Pre-transformer encoders; the authors argue the conclusion is architecture-agnostic."
+    anchor: "Sec. 4.1, Table 2"
+  - finding_id: ravichander_2021.F2
+    method_families: [probing]
+    evidence_kind: empirical
+    setting: "Same encoders initialized with GloVe vs random embeddings"
+    finding: >
+      Probe accuracy drops sharply (e.g. tense 82-84% to 60-63%) when word
+      embeddings are randomly initialized, so a large share of probing
+      accuracy is inherited from pretrained embeddings, not from the training
+      task under study.
+    implication: "Without separating input-embedding information from what later layers compute, probe accuracy is attributed to the wrong source."
+    maps_to: [untrained]
+    control: "Compare against an embedding-layer (layer 0) probe and a model with randomized non-embedding weights."
+    applies_when: "Claims attribute probed information to a specific layer, component or training stage."
+    does_not_apply_when: "Embedding-layer and random-weight baselines are reported."
+    caveats: []
+    anchor: "Sec. 4.2, Table 3"
+  - finding_id: ravichander_2021.F3
+    method_families: [probing]
+    evidence_kind: empirical
+    setting: "Synthetic entailment task over strings; auxiliary property 'contains c' inserted as noise, uncorrelated, partial or full explanation; BiLSTM encoders of varying size; probes of varying capacity"
+    finding: >
+      The property is probed far above chance in all four conditions, including
+      when it is pure noise with respect to the task; larger representations
+      encode more irrelevant information; probe capacity did not change the
+      conclusion. Adversarial suppression was not fully successful.
+    implication: "Incidental encoding is expected by default, so a positive probe is weak evidence; a negative result can be more informative."
+    maps_to: [measurement]
+    control: "Add a control property known to be irrelevant to the task and report how decodable it is next to the target property."
+    applies_when: "Probe accuracies are interpreted in absolute terms."
+    does_not_apply_when: ""
+    caveats: []
+    anchor: "Sec. 5, Fig. 2, Sec. 6"

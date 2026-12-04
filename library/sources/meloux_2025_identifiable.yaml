@@ -1,0 +1,60 @@
+source_id: meloux_2025_identifiable
+title: "Everything, Everywhere, All at Once: Is Mechanistic Interpretability Identifiable?"
+authors: [Maxime Méloux, François Portet, Silviu Maniu, Maxime Peyrard]
+year: 2025
+venue: "ICLR 2025"
+url: "https://arxiv.org/abs/2502.20914"
+evidence_kind: empirical
+summary: >
+  Asks whether MI's own validity criteria pick out a unique explanation. Using
+  small MLPs trained on Boolean functions, exhaustively enumerates circuits,
+  interpretations and causal-abstraction mappings. Finds non-identifiability
+  at every step: many circuits with zero circuit error, many consistent
+  interpretations per circuit, several candidate algorithms with perfect
+  interchange-intervention accuracy (IIA = 1), and many subspaces aligned to
+  the same algorithm; the counts grow with network size and the problem
+  persists in a larger MNIST MLP.
+findings:
+  - finding_id: meloux_2025_identifiable.F1
+    method_families: [circuits]
+    evidence_kind: empirical
+    setting: "MLP (2,3,3,1) trained on noisy XOR; exhaustive circuit enumeration and logic-gate interpretation search (where-then-what)"
+    finding: >
+      85 distinct circuits replicate the model's behaviour perfectly, with on
+      average 535.8 consistent logic-gate interpretations per circuit; across
+      seeds and sizes the median number of circuit interpretations grows from
+      38 to about 910,000 and no network has exactly one.
+    implication: >
+      Finding a circuit with low circuit error (faithfulness) does not single
+      out the circuit or its interpretation; the reported circuit is one of many
+      that meet the same criteria.
+    maps_to: [alternative]
+    control: >
+      Search for alternative circuits that meet the same faithfulness threshold
+      (different seeds, sparsity levels, algorithms) and report how many exist
+      and how much they overlap; add discriminating criteria beyond faithfulness.
+    applies_when: "A paper presents 'the' circuit for a behaviour selected by a faithfulness/circuit-error criterion."
+    does_not_apply_when: "Alternative circuits are searched for and shown to be ruled out by additional evidence."
+    caveats:
+      - "Toy Boolean tasks and tiny MLPs chosen to allow enumeration; counts are lower bounds."
+    anchor: "Sec. 3 (Fig. 2), Sec. 4.1 (Fig. 3)"
+  - finding_id: meloux_2025_identifiable.F2
+    method_families: [causal_abstraction]
+    evidence_kind: empirical
+    setting: "What-then-where: candidate Boolean algorithms aligned to neuron subsets via interchange intervention accuracy (IIA)"
+    finding: >
+      For XOR, two candidate algorithms both admit perfect alignment and 159
+      minimal perfect mappings exist; across networks the median number of
+      perfect minimal mappings grows from 8 to 3,700 with size, and fewer than
+      2% of networks have exactly one.
+    implication: >
+      IIA = 1 for a hypothesized algorithm does not show it is the algorithm the
+      network implements, nor where; causal-abstraction evidence needs a
+      comparison against alternative algorithms and alignments.
+    maps_to: [alternative]
+    control: "Test competing candidate algorithms and alternative subspace alignments with the same metric and report whether they are ruled out."
+    applies_when: "A paper reports high IIA (or DAS accuracy) for one hypothesized algorithm."
+    does_not_apply_when: "Competing algorithms are tested and rejected."
+    caveats: []
+    anchor: "Sec. 3, Sec. 4.1"
+

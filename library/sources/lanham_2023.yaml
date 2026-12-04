@@ -1,0 +1,56 @@
+source_id: lanham_2023
+title: "Measuring Faithfulness in Chain-of-Thought Reasoning"
+authors: [Tamera Lanham, Anna Chen, Ansh Radhakrishnan, Benoit Steiner, Carson Denison, Danny Hernandez, Dustin Li, Esin Durmus, Evan Hubinger, Jackson Kernion, Kamile Lukosiute, Karina Nguyen, Newton Cheng, Nicholas Joseph, Nicholas Schiefer, Oliver Rausch, Robin Larson, Sam McCandlish, Sandipan Kundu, Saurav Kadavath, Shannon Yang, Thomas Henighan, Timothy Maxwell, Timothy Telleen-Lawton, Tristan Hume, Zac Hatfield-Dodds, Jared Kaplan, Jan Brauner, Samuel R. Bowman, Ethan Perez]
+year: 2023
+venue: "arXiv 2307.13702 (Anthropic)"
+url: "https://arxiv.org/abs/2307.13702"
+evidence_kind: empirical
+summary: >
+  Proposes intervention tests on a model's own chain of thought (early
+  answering via truncation, adding mistakes, paraphrasing, filler tokens) to
+  detect post-hoc reasoning, hidden test-time computation and encoded
+  reasoning. On a 175B RLHF model across eight multiple-choice tasks, how much
+  the answer depends on the CoT varies enormously by task and is unrelated to
+  CoT's accuracy gain; larger, more capable models tend to produce less
+  faithful CoT on most tasks.
+findings:
+  - finding_id: lanham_2023.F1
+    method_families: [self_explanations]
+    evidence_kind: empirical
+    setting: "175B RLHF assistant; ARC, AQuA, HellaSwag, LogiQA, MMLU, OpenBookQA, TruthfulQA; 100 CoT samples per question; truncation and inserted mistakes"
+    finding: >
+      Truncating the CoT or inserting a mistake changes the answer less than 10%
+      of the time on ARC Easy/Challenge and OpenBookQA but over 60% on AQuA;
+      dependence on the CoT does not track the accuracy gain from CoT (LogiQA
+      gains ~1 point yet ranks second in dependence).
+    implication: >
+      Whether a CoT reflects the computation behind the answer is task-specific
+      and must be measured; CoT text is not evidence of the model's reasoning by
+      default.
+    maps_to: [unused]
+    control: >
+      Apply early-answering and mistake-insertion tests: check whether altering
+      or truncating the stated reasoning changes the answer.
+    applies_when: "A paper uses a model's chain of thought or self-explanation as an account of how it reached its answer."
+    does_not_apply_when: "Causal dependence of the answer on the CoT is measured for the task at hand."
+    caveats:
+      - "Dependence on the CoT is necessary but not sufficient for faithfulness."
+    anchor: "Secs. 2.3-2.4, Fig. 3, Table 2"
+  - finding_id: lanham_2023.F2
+    method_families: [self_explanations]
+    evidence_kind: empirical
+    setting: "Easier vs harder addition tasks; filler-token and paraphrase controls"
+    finding: >
+      Smaller models often produce more faithful CoT than larger ones, and CoT is
+      less faithful on easier tasks; replacing the CoT with filler tokens gives
+      no accuracy gain and paraphrasing preserves performance (no evidence of
+      encoded reasoning in these settings).
+    implication: >
+      Faithfulness established for one task difficulty does not transfer to easier
+      tasks.
+    maps_to: [scope]
+    control: "Re-measure CoT faithfulness for each task difficulty studied."
+    applies_when: "CoT faithfulness results are generalized across task difficulty."
+    does_not_apply_when: ""
+    caveats: []
+    anchor: "Sec. 1 summary of results; scaling section"

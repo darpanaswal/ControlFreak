@@ -1,0 +1,54 @@
+source_id: dombrowski_2019
+title: "Explanations can be manipulated and geometry is to blame"
+authors: [Ann-Kathrin Dombrowski, Maximilian Alber, Christopher J. Anders, Marcel Ackermann, Klaus-Robert Müller, Pan Kessel]
+year: 2019
+venue: "NeurIPS 2019"
+url: "https://arxiv.org/abs/1906.07983"
+evidence_kind: mixed
+summary: >
+  Shows that imperceptible input perturbations can move an explanation map to
+  an arbitrary target while the network's output stays essentially unchanged,
+  for six attribution methods and several image architectures. Relates the
+  effect to the curvature of the network's output manifold and proposes
+  smoothing (beta-smoothing, SmoothGrad) to reduce it.
+findings:
+  - finding_id: dombrowski_2019.F1
+    method_families: [input_attribution]
+    evidence_kind: empirical
+    setting: "VGG-16 on ImageNet (also ResNet-18, AlexNet, DenseNet-121, CIFAR-10); Gradient, Gradient x Input, IG, GBP, LRP, PatternAttribution"
+    finding: >
+      For every method tested, a small optimized perturbation makes the
+      explanation match an arbitrary target map while class probabilities stay
+      approximately constant (median output change ~1e-3).
+    implication: >
+      Two inputs with the same model behaviour can have completely different
+      attributions, so an attribution map is not determined by the behaviour it
+      is meant to explain.
+    maps_to: [artifact]
+    control: >
+      Check attribution stability under small, output-preserving input
+      perturbations; prefer smoothed attributions (SmoothGrad or beta-smoothing)
+      and report their agreement with the unsmoothed map.
+    applies_when: "Attribution maps are used to argue what drove a specific prediction, or are compared across inputs."
+    does_not_apply_when: "Claims are aggregated over many natural inputs and robustness to perturbation was checked."
+    caveats:
+      - "The manipulation is adversarial (optimized); natural inputs need not show this degree of instability."
+      - "Image models with continuous inputs; for discrete token inputs the perturbation space differs."
+    anchor: "Sec. 2.2, Figs. 2-3"
+  - finding_id: dombrowski_2019.F2
+    method_families: [input_attribution]
+    evidence_kind: theoretical
+    setting: "Gradient explanations of softplus networks; differential geometry of equal-output hypersurfaces"
+    finding: >
+      The change of the gradient explanation along an equal-output surface is
+      bounded by the largest principal curvature times the geodesic distance;
+      high curvature (ReLU kinks) makes explanations fragile. Smoothing the
+      non-linearity lowers the bound and empirically restores robustness.
+    implication: "Fragility is a property of the network geometry, not of a particular input, so it should be expected by default."
+    maps_to: [artifact]
+    control: "Report results with a smoothed attribution variant alongside the raw gradient method."
+    applies_when: "Gradient-based attributions on ReLU-like networks."
+    does_not_apply_when: ""
+    caveats:
+      - "Theorem proven for gradient explanations; for propagation methods the evidence is empirical only."
+    anchor: "Sec. 3 (Theorem 1), Sec. 4, Figs. 4-5"

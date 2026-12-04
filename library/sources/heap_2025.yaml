@@ -1,0 +1,81 @@
+source_id: heap_2025
+title: "Automated Interpretability Metrics Do Not Distinguish Trained and Random Transformers"
+authors: [Thomas Heap, Tim Lawson, Lucy Farnik, Laurence Aitchison]
+year: 2025
+venue: "arXiv 2501.17727 (v2, Jan 2026); earlier title 'Sparse Autoencoders Can Interpret Randomly Initialized Transformers'"
+url: "https://arxiv.org/abs/2501.17727"
+evidence_kind: empirical
+summary: >
+  Trains TopK SAEs on residual streams of Pythia models (70M-6.9B) and of
+  randomized variants (re-randomized weights with or without embeddings,
+  step-0 checkpoints) plus a control with Gaussian token embeddings. Aggregate
+  auto-interpretability scores (fuzzing, detection) and reconstruction metrics
+  are similar for trained and randomized models and differ from the control.
+  Token-distribution entropy does separate them: latents in random models stay
+  token-specific across layers, while trained-model latents become more
+  abstract with depth.
+findings:
+  - finding_id: heap_2025.F1
+    method_families: [sparse_dictionaries, unit_labelling]
+    evidence_kind: empirical
+    setting: "TopK SAEs (expansion 64, k=32, 100M RedPajama tokens) on Pythia 70M-6.9B; fuzzing and detection auto-interp with Llama-3.1-70B; 100 latents per SAE"
+    finding: >
+      SAEs trained on randomly initialized or re-randomized transformers reach
+      auto-interpretability AUROCs similar to (for Pythia-6.9b fuzzing even
+      above) those of the trained model (e.g. 0.87-0.88 vs 0.79), while a
+      Gaussian-embedding control is at chance. Explained variance and cosine
+      similarity also track the trained model.
+    implication: >
+      High aggregate auto-interp or reconstruction scores do not show that an
+      SAE recovered features learned by training; they can reflect input
+      statistics and architecture.
+    maps_to: [untrained]
+    control: >
+      Train the same SAE pipeline on a weight-randomized copy of the model
+      (norm-matched, with and without embeddings) and on a Gaussian-embedding
+      control; report the trained-minus-random gap for every headline metric.
+    applies_when: "A claim about SAE features or SAE quality rests on auto-interp scores, explained variance or other aggregate metrics."
+    does_not_apply_when: "The claim rests on causal effects of features on model behaviour, which random models would not reproduce, or a randomized baseline is reported."
+    caveats:
+      - "The authors do not claim SAEs on trained models fail to find learned features, only that aggregate metrics cannot show it."
+      - "Bricken et al. (2023) found auto-interp did separate random and trained one-layer models; the gap shrinks with model size."
+    anchor: "Sec. 3, Figs. 1-2"
+  - finding_id: heap_2025.F2
+    method_families: [sparse_dictionaries, unit_labelling]
+    evidence_kind: empirical
+    setting: "Token-distribution entropy of maximally activating examples per latent, by layer"
+    finding: >
+      Latents from randomized models stay concentrated on one or a few token
+      IDs at every layer, while trained-model latents become less
+      token-specific (more abstract) with depth; aggregate auto-interp misses
+      this difference.
+    implication: >
+      Single-token or lexical latents are expected even without training;
+      evidence for learned, abstract features needs a measure of abstractness
+      and comparison to a random baseline.
+    maps_to: [untrained]
+    control: "Report how token-specific the highlighted latents are (e.g. activation entropy over token IDs) and compare to latents from a randomized model."
+    applies_when: "A paper presents individual SAE latents with human- or LLM-written labels as discovered concepts."
+    does_not_apply_when: ""
+    caveats:
+      - "Entropy is described by the authors as a preliminary, indirect proxy for abstractness."
+    anchor: "Sec. 3 'Latent explanation complexity', Fig. 2 (last row)"
+  - finding_id: heap_2025.F3
+    method_families: [sparse_dictionaries]
+    evidence_kind: mixed
+    setting: "Toy models: sparse Lomax features projected to dense inputs, passed through random two-layer MLPs; GloVe and Pythia embedding matrices"
+    finding: >
+      Random linear maps preserve superposition, and random MLPs appear to
+      sparsify their inputs (better sparsity/explained-variance frontiers after
+      a random MLP), so sparse structure recoverable by SAEs can come from the
+      data or random architecture.
+    implication: "Recovering sparse, interpretable directions is not on its own evidence that the network computes with them."
+    maps_to: [untrained]
+    control: >
+      Compare SAE sparsity/reconstruction frontiers against inputs passed through
+      randomized layers.
+    applies_when: "A paper argues from the existence of sparse interpretable directions to claims about learned computation."
+    does_not_apply_when: ""
+    caveats:
+      - "Toy evidence; the authors leave which mechanism dominates in real transformers to future work."
+    anchor: "Sec. 4, Figs. 3-5"

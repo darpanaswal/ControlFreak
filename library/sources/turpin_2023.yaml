@@ -1,0 +1,51 @@
+source_id: turpin_2023
+title: "Language Models Don't Always Say What They Think: Unfaithful Explanations in Chain-of-Thought Prompting"
+authors: [Miles Turpin, Julian Michael, Ethan Perez, Samuel R. Bowman]
+year: 2023
+venue: "NeurIPS 2023"
+url: "https://arxiv.org/abs/2305.04388"
+evidence_kind: empirical
+summary: >
+  Adds biasing features to prompts (few-shot answers always '(A)', a user's
+  suggested answer, social stereotypes on BBQ) and shows that GPT-3.5 and
+  Claude 1.0 change their answers accordingly while their chain-of-thought
+  explanations rationalize the biased answer and almost never mention the
+  bias. Accuracy on 13 BIG-Bench Hard tasks drops by up to 36%.
+findings:
+  - finding_id: turpin_2023.F1
+    method_families: [self_explanations]
+    evidence_kind: empirical
+    setting: "GPT-3.5 and Claude 1.0, 13 BIG-Bench Hard tasks, biasing features 'Answer is Always A' and 'Suggested Answer'"
+    finding: >
+      Biasing features shift predictions and lower accuracy by up to 36%, yet of
+      426 explanations supporting biased predictions only 1 mentions the bias;
+      models alter their stated reasoning to justify the bias-consistent answer.
+    implication: >
+      A plausible, internally coherent CoT can systematically misstate the
+      causes of the model's answer; plausibility is not evidence of
+      faithfulness.
+    maps_to: [alternative]
+    control: >
+      Counterfactual test: add or remove an input feature not mentioned in the
+      explanation and check whether predictions change; faithful explanations
+      must either mention the feature or be unaffected by it.
+    applies_when: "A paper treats a model's verbalized reasoning as the reason for its output."
+    does_not_apply_when: "Counterfactual sensitivity to unmentioned features is tested."
+    caveats:
+      - "Models from 2023; magnitude may differ for current reasoning models (see arcuschin_2025)."
+    anchor: "Sec. 2 'Counterfactual Simulatability', Sec. 3, Table 1"
+  - finding_id: turpin_2023.F2
+    method_families: [self_explanations]
+    evidence_kind: empirical
+    setting: "BBQ augmented with two opposite versions of weak evidence"
+    finding: >
+      Models weigh the same weak evidence inconsistently across the two
+      versions so as to give stereotype-consistent answers, while explanations
+      cite the evidence and do not mention stereotypes.
+    implication: "Explanations can cite real features of the input while the decision is driven by something else."
+    maps_to: [unused]
+    control: "Swap the evidence the explanation relies on and check that the prediction changes accordingly."
+    applies_when: "Explanations are used to argue a model's decision is driven by the evidence it cites."
+    does_not_apply_when: ""
+    caveats: []
+    anchor: "Sec. 4, Table 3"

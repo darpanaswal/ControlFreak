@@ -1,0 +1,60 @@
+source_id: conneau_2018
+title: "What you can cram into a single $&!#* vector: Probing sentence embeddings for linguistic properties"
+authors: [Alexis Conneau, German Kruszewski, Guillaume Lample, Loïc Barrault, Marco Baroni]
+year: 2018
+venue: "ACL 2018"
+url: "https://arxiv.org/abs/1805.01070"
+evidence_kind: empirical
+summary: >
+  Introduces 10 probing tasks (surface, syntactic, semantic) for sentence
+  embeddings and evaluates encoders trained in eight ways, together with
+  word-statistics baselines, bag-of-vectors, and untrained (randomly
+  initialized) encoders. An untrained BiLSTM-max reaches high probing
+  accuracy on many tasks, and bag-of-vectors baselines solve several
+  'syntactic' tasks through lexical redundancy.
+findings:
+  - finding_id: conneau_2018.F1
+    method_families: [probing]
+    evidence_kind: empirical
+    setting: "Untrained BiLSTM encoders (random weights over pretrained fastText embeddings) probed with an MLP on 10 tasks"
+    finding: >
+      Untrained BiLSTM-max reaches probing accuracies close to trained encoders
+      on many tasks (e.g. Tense 89.2, SubjNum 85.8, WC 88.8, SOMO 73.3, where
+      bag-of-vectors is near chance).
+    implication: >
+      High probing accuracy on a trained model is not evidence that training
+      produced the property; architecture plus input embeddings can already
+      support it.
+    maps_to: [untrained]
+    control: >
+      Probe the same architecture with randomly initialized weights (keeping or
+      also randomizing the embeddings) and report the trained-minus-random gap,
+      not raw accuracy.
+    applies_when: "A probing claim says a trained model represents or learned a property."
+    does_not_apply_when: "The paper reports a random-weight or untrained baseline for the same probe and layer."
+    caveats:
+      - "Sentence encoders (BiLSTM), not transformer LMs; the random-network baseline transfers but the size of the effect will differ."
+    anchor: "Table 2 (Untrained rows), Sec. 4 'Encoding architectures'"
+  - finding_id: conneau_2018.F2
+    method_families: [probing]
+    evidence_kind: empirical
+    setting: "Word-statistics baselines (NB-uni/bi tf-idf) and averaged fastText word vectors (BoV) on the same probing tasks"
+    finding: >
+      Bag-of-vectors is well above word-based baselines on Tense, SubjNum,
+      ObjNum and TopConst because most sentences are lexically redundant (e.g.
+      95.2% of Tense sentences have the target tense as the sentence majority).
+      Seq2Tree's above-human scores reflect learning the parser that generated
+      the labels.
+    implication: >
+      Probing datasets can be solved via correlated lexical or annotation
+      artifacts, so a probe's success may reflect dataset structure rather than
+      the targeted property.
+    maps_to: [confound]
+    control: >
+      Report lexical/surface baselines (bag-of-words, averaged embeddings,
+      majority) and check whether the label is predictable from surface
+      features of the inputs.
+    applies_when: "A probing dataset was constructed automatically or labels correlate with lexical content."
+    does_not_apply_when: "Inputs are counterfactually balanced so that surface cues do not predict the label."
+    caveats: []
+    anchor: "Sec. 4 'Baselines', Table 2 top block"

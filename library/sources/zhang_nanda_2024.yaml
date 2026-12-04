@@ -1,0 +1,73 @@
+source_id: zhang_nanda_2024
+title: "Towards Best Practices of Activation Patching in Language Models: Metrics and Methods"
+authors: [Fred Zhang, Neel Nanda]
+year: 2024
+venue: "ICLR 2024"
+url: "https://arxiv.org/abs/2309.16042"
+evidence_kind: empirical
+summary: >
+  Systematically varies three degrees of freedom of activation patching:
+  corruption method (Gaussian noising of embeddings vs symmetric token
+  replacement), metric (probability, logit difference, KL) and sliding-window
+  vs single-layer patching. On factual recall (GPT-2 XL, GPT-J) and IOI,
+  greater-than, docstring and arithmetic circuits, these choices change which
+  layers and heads are found to matter. Gaussian noising pushes the model off
+  distribution; probability can miss negative components; sliding windows
+  sharpen apparent localization. Recommends STR and logit difference.
+findings:
+  - finding_id: zhang_nanda_2024.F1
+    method_families: [component_attribution]
+    evidence_kind: empirical
+    setting: "Factual recall in GPT-2 XL (145 PairedFacts prompts), MLP patching at last subject token, window size 5; GN vs STR corruption"
+    finding: >
+      The clear early-middle MLP peak reported with Gaussian noising (Meng et
+      al. 2022) is 2-5x weaker and not salient under symmetric token
+      replacement, for both probability and logit difference; for some
+      arithmetic tasks in GPT-J the ordering reverses.
+    implication: >
+      Localization conclusions from patching depend on the corruption method;
+      a single corruption choice cannot establish where a computation happens.
+    maps_to: [artifact]
+    control: >
+      Repeat localization with an in-distribution corruption (symmetric token
+      replacement) and at least one alternative, and report agreement.
+    applies_when: "A localization or circuit claim relies on activation patching / causal tracing with one corruption method."
+    does_not_apply_when: "Results are shown to agree across corruption methods."
+    caveats:
+      - "The authors do not claim GN results are illusory, only that conclusions differ."
+    anchor: "Sec. 3.1, Fig. 2, Appendix C/G.1"
+  - finding_id: zhang_nanda_2024.F2
+    method_families: [component_attribution]
+    evidence_kind: empirical
+    setting: "IOI circuit discovery in GPT-2 small by patching individual attention heads (500 prompts; head detected if effect >2 SD from mean); 3 metrics x 2 corruptions"
+    finding: >
+      Each corruption/metric combination detects a different subset of the
+      known IOI head classes and misses critical heads (e.g. name movers);
+      under GN, head 0.10 is wrongly detected as harmful and name-mover
+      attention patterns are disrupted (attention to IO falls from 0.58 to
+      0.26), consistent with off-distribution activations.
+    implication: "Off-distribution corruptions can break the very mechanism under study, producing spurious or reversed component effects."
+    maps_to: [artifact]
+    control: "Check that corrupted and patched runs keep the model's internal behaviour in distribution (e.g. attention patterns, activation norms)."
+    applies_when: "Component importance is read from patching with noise-based or otherwise unnatural corruptions."
+    does_not_apply_when: ""
+    caveats: []
+    anchor: "Sec. 3.1 Table 1; Sec. 3.2 Fig. 3"
+  - finding_id: zhang_nanda_2024.F3
+    method_families: [component_attribution]
+    evidence_kind: empirical
+    setting: "MLP patching at all token positions; probability vs logit difference; sliding-window vs single-layer patching"
+    finding: >
+      The share of effect attributed to the last subject token depends on the
+      metric (4.33x vs 1.22x over middle subject tokens under STR); probability
+      can overlook components that hurt performance; sliding-window patching
+      yields more pronounced localization than single-layer patching summed.
+    implication: >
+      The window size is a researcher degree of freedom that can manufacture or
+      erase a localization result.
+    maps_to: [measurement, artifact]
+    control: "Report results under logit difference and probability, and single-layer as well as windowed patching."
+    applies_when: "Localization depends on one metric or on sliding-window patching."
+    does_not_apply_when: ""
+    caveats: []
+    anchor: "Sec. 4.1 Fig. 4; Sec. 5"

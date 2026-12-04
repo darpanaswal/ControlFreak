@@ -1,0 +1,55 @@
+source_id: sutter_2025
+title: "The Non-Linear Representation Dilemma: Is Causal Abstraction Enough for Mechanistic Interpretability?"
+authors: [Denis Sutter, Julian Minder, Thomas Hofmann, Tiago Pimentel]
+year: 2025
+venue: "NeurIPS 2025"
+url: "https://arxiv.org/abs/2507.08802"
+evidence_kind: mixed
+summary: >
+  Proves that if alignment maps in causal abstraction are unrestricted (not
+  limited to linear maps), then under mild assumptions any neural network can
+  be perfectly mapped to any algorithm, making causal abstraction vacuous.
+  Empirically, non-linear alignment maps give >80% interchange-intervention
+  accuracy on randomly initialized models in a hierarchical-equality task and
+  near-perfect IIA on IOI for randomly initialized Pythia models; patterns
+  found with linear DAS (e.g. which layer is easiest to align) vanish with more
+  powerful maps. Causal-abstraction results therefore depend on the assumed
+  encoding (e.g. linear representation hypothesis).
+findings:
+  - finding_id: sutter_2025.F1
+    method_families: [causal_abstraction]
+    evidence_kind: theoretical
+    setting: "Causal abstraction (Beckers & Halpern; Geiger et al.) with arbitrarily complex alignment maps; assumptions such as input-injectivity and output-surjectivity of hidden activations"
+    finding: >
+      Without constraints on the alignment map, any network can be mapped to
+      any algorithm that solves the task, so 'the model implements algorithm A'
+      is trivially true.
+    implication: >
+      Causal-abstraction claims are only informative relative to an explicit,
+      justified restriction on the alignment map (e.g. linear, low-rank), and
+      the trade-off between map complexity and accuracy must be stated.
+    maps_to: [ill_posed, artifact, untrained]
+    control: >
+      State and justify the alignment-map class, report IIA as a function of map
+      complexity, and compare with the same analysis on a random-weight model.
+    applies_when: "A paper claims a model implements an algorithm based on interchange-intervention accuracy with learned (especially non-linear) alignment maps."
+    does_not_apply_when: "The map class is restricted and justified and a random-model baseline is reported."
+    caveats:
+      - "Linear maps avoid the trivialization; the result targets unrestricted or highly expressive maps."
+    anchor: "Abstract, Sec. 1, Theorem 1"
+  - finding_id: sutter_2025.F2
+    method_families: [causal_abstraction]
+    evidence_kind: empirical
+    setting: "DAS replication on hierarchical equality with identity/linear/non-linear maps; Pythia models (including randomly initialized) on IOI"
+    finding: >
+      Non-linear alignment maps reach >80% IIA on randomly initialized models
+      for hierarchical equality and near-perfect IIA on IOI for randomly
+      initialized Pythia models; the map complexity needed for perfect IIA
+      decreases as training progresses.
+    implication: "High IIA alone is a dead-salmon-prone statistic; it must be compared with a randomly initialized model analysed the same way."
+    maps_to: [untrained]
+    control: "Run the identical causal-abstraction pipeline on a randomly initialized model and report the gap."
+    applies_when: "IIA/DAS accuracy is presented as evidence of an implemented algorithm."
+    does_not_apply_when: ""
+    caveats: []
+    anchor: "Sec. 1 (summary of experiments); experimental sections"

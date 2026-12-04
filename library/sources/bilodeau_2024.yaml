@@ -1,0 +1,81 @@
+source_id: bilodeau_2024
+title: "Impossibility Theorems for Feature Attribution"
+authors: [Blair Bilodeau, Natasha Jaques, Pang Wei Koh, Been Kim]
+year: 2024
+venue: "PNAS 2024"
+url: "https://arxiv.org/abs/2212.11870"
+evidence_kind: mixed
+summary: >
+  Frames using a feature attribution to infer local counterfactual model
+  behaviour (does increasing feature j raise the output? is the output
+  sensitive to j?) as a hypothesis test. Proves that for moderately rich model
+  classes (satisfied by ReLU networks) any complete and linear method, such as
+  SHAP and Integrated Gradients, does no better than random guessing at these
+  tasks, and confirms it empirically. Recommends defining the end-task
+  concretely and querying the model directly.
+findings:
+  - finding_id: bilodeau_2024.F1
+    method_families: [input_attribution]
+    evidence_kind: theoretical
+    setting: "Complete and linear attribution methods (SHAP, Integrated Gradients); model classes able to represent piecewise-linear functions; baseline with support outside the neighbourhood of interest"
+    finding: >
+      For any example and feature, there are models that behave in opposite
+      ways near the example (increasing vs decreasing, sensitive vs
+      insensitive) yet receive identical attributions. Any test based only on
+      the attribution therefore has specificity <= 1 - sensitivity: no better
+      than random guessing. Positive attribution does not imply that increasing
+      the feature increases the output; zero attribution does not imply
+      insensitivity.
+    implication: >
+      Inferring from SHAP or IG scores that a feature drives, or does not
+      affect, the model's local behaviour is not identified without further
+      assumptions.
+    maps_to: [alternative]
+    control: >
+      Answer the end-task concretely (e.g. 'is the output sensitive to feature j
+      near x?') by directly querying the model under perturbations of j, using
+      attribution scores at most as a heuristic.
+    applies_when: "A paper reads SHAP or IG values as evidence about how the output would change if a feature changed, or that a feature is unused."
+    does_not_apply_when: "Claims are only about the attribution scores themselves, or are backed by direct intervention on the features."
+    caveats:
+      - "Worst-case result over a model class; specific trained models may behave better."
+      - "Proved for continuous inputs; the authors state discrete inputs follow with more notation."
+    anchor: "Sec. 3, Theorem 3.3, Figs. 1-2"
+  - finding_id: bilodeau_2024.F2
+    method_families: [input_attribution]
+    evidence_kind: empirical
+    setting: "Small ReLU networks on 5 UCI tabular datasets and image datasets; recourse and spurious-feature tasks; SHAP, IG (two baselines), Gradient, SmoothGrad, LIME"
+    finding: >
+      ROC curves for SHAP and IG are near the random-guessing diagonal for
+      almost all experiments; the IG baseline choice changes results; simpler
+      local methods sometimes do better but also often fail, and the end-tasks
+      are harder on images than on tabular data.
+    implication: "There is no way to know in advance whether a given attribution method works for a given task without validating it against direct model queries."
+    maps_to: [artifact]
+    control: "Validate the attribution against ground truth obtained by perturbing the features and measuring output changes; report sensitivity to the baseline choice."
+    applies_when: "Attribution results are reported with one method and one baseline and no check against interventions."
+    does_not_apply_when: ""
+    caveats:
+      - "No language models were tested."
+    anchor: "Sec. 4.2, Figs. 3-4, Observations 1-3"
+  - finding_id: bilodeau_2024.F3
+    method_families: [input_attribution]
+    evidence_kind: theoretical
+    setting: 'Theoretical'
+    finding: >
+      Defining the end-task accurately and concretely is crucial. Once given an
+      end-task, seeking a method that directly optimizes the task can provide
+      users with straightforward answers.
+    implication: >
+      The goals of interpretability may require a precise understanding of the
+      assumptions under which methods are reliable
+    maps_to: [ill_posed]
+    control: >
+      State the end-task concretely (e.g. 'is the output sensitive to feature j
+      near x?').
+    applies_when: >
+      The desired properties of the feature attribution method are not clearly
+      stated, but the attribution has an influence over model behavior.
+    does_not_apply_when: ''
+    caveats: []
+    anchor: Sec 2.2

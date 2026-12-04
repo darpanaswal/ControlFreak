@@ -1,0 +1,56 @@
+source_id: ghorbani_2019
+title: "Interpretation of Neural Networks is Fragile"
+authors: [Amirata Ghorbani, Abubakar Abid, James Zou]
+year: 2019
+venue: "AAAI 2019"
+url: "https://arxiv.org/abs/1710.10547"
+evidence_kind: empirical
+summary: >
+  Shows that small perturbations that keep the predicted label (even random
+  sign noise, and much more so targeted attacks) substantially change
+  feature-importance maps (simple gradients, Integrated Gradients, DeepLIFT)
+  and the most influential training examples returned by influence functions.
+  A Hessian analysis attributes the fragility to high dimensionality and
+  non-linearity.
+findings:
+  - finding_id: ghorbani_2019.F1
+    method_families: [input_attribution]
+    evidence_kind: empirical
+    setting: "SqueezeNet on ImageNet (512 images) and a CNN on CIFAR-10; simple gradient, Integrated Gradients, DeepLIFT; L-inf perturbations that keep the label"
+    finding: >
+      Even random sign perturbations (L-inf = 8) leave on average less than 30%
+      overlap in the top-1000 salient pixels; targeted top-k and mass-center
+      attacks change the maps further without changing the label or much of the
+      confidence. Integrated Gradients was the hardest to attack.
+    implication: >
+      Two inputs with the same model behaviour can have completely different
+      attributions, so an attribution map is not determined by the behaviour it is
+      meant to explain.
+    maps_to: [artifact]
+    control: >
+      Report top-k attributions (rank correlation, top-k intersection) under small
+      label-preserving perturbations, including a random-noise baseline.
+    applies_when: "Claims are based on the top-attributed features of individual inputs."
+    does_not_apply_when: ""
+    caveats:
+      - "Image inputs; for text, the analogous perturbations are paraphrases or token substitutions that keep the output."
+    anchor: "Sec. 4, Fig. 3"
+  - finding_id: ghorbani_2019.F2
+    method_families: [training_data_attribution]
+    evidence_kind: empirical
+    setting: "Influence functions (Koh & Liang 2017) on InceptionV3 with a retrained last layer, roses vs sunflowers (200 test images)"
+    finding: >
+      A single-step gradient-sign perturbation leaves on average only 2 of the
+      top-5 most influential training images in the top-5; influence rankings
+      before and after are essentially uncorrelated. Random perturbations alone
+      reduce rank correlation to about 0.8.
+    implication: "Training-data attributions for individual predictions can be unstable under imperceptible input changes."
+    maps_to: [artifact]
+    control: >
+      Measure the top-influence set under small output-preserving perturbations of
+      the test input.
+    applies_when: "Claims identify specific training examples as responsible for a prediction."
+    does_not_apply_when: ""
+    caveats:
+      - "Influence restricted to last-layer parameters; modern LLM data-attribution methods differ."
+    anchor: "Sec. 3 (gradient sign attack), Sec. 4, Fig. 4"

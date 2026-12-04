@@ -1,0 +1,151 @@
+source_id: dead_salmons_2026
+title: "The Dead Salmons of AI Interpretability"
+authors: [Maxime Méloux, Giada Dirupo, François Portet, Maxime Peyrard]
+year: 2025
+venue: "arXiv 2512.18792"
+url: "https://arxiv.org/abs/2512.18792"
+evidence_kind: argued
+summary: >
+  Position paper arguing that interpretability methods (attribution, probing,
+  SAEs, concept methods, causal mediation, circuits / causal abstraction,
+  natural-language explanations) produce 'dead salmon' false positives, e.g.
+  plausible explanations of randomly initialized networks, and are
+  statistically fragile (high variance, poor generalization, sensitivity to
+  design choices). Traces these to non-identifiability, from underspecification
+  in predictive methods and overdetermination in causal ones, compounded by
+  missing uncertainty quantification. Proposes treating explanations as
+  parameters of a statistical-causal model, with an interpretability task
+  (query distribution, surrogate class, discrepancy), and testing findings
+  against randomized null models (Appendix A). Provides the taxonomy's root
+  causes and, through its neuroscience analogy, its practice risks.
+findings:
+  - finding_id: dead_salmons_2026.F1
+    method_families: [probing, sparse_dictionaries]
+    evidence_kind: empirical
+    setting: "Fully randomized BERT; token representations averaged over the sequence for 300 IMDb sentences; PCA correlation with sentiment and a cross-validated probe per layer"
+    finding: >
+      Several principal components of the random network's representations are
+      significantly correlated with sentiment labels, and a simple probe reaches
+      non-trivial cross-validated accuracy.
+    implication: "Standard significance tests and cross-validation do not protect against explanations of computation that does not exist."
+    maps_to: [untrained]
+    control: "Run the identical analysis on a weight-randomized copy of the model and report the trained-vs-random gap."
+    applies_when: "Correlation or probing evidence is reported for a trained model without a random-network comparison."
+    does_not_apply_when: "A randomized-network null is reported."
+    caveats:
+      - "Small illustrative experiment (Figure 1), not a systematic study."
+    anchor: "Sec. 1, Figure 1"
+  - finding_id: dead_salmons_2026.F2
+    method_families: [any]
+    evidence_kind: argued
+    setting: "Predictive interpretability methods (probes, SAEs, concept vectors) viewed as representation learning"
+    finding: >
+      Predictive methods inherit ML underspecification: many predictors fit the
+      traces equally well, so the recovered concept or feature is
+      non-identifiable without auxiliary information or constraints.
+    implication: "Selecting one fitting explanation among many depends on unvalidated inductive biases."
+    maps_to: [alternative]
+    control: "State the inductive biases (capacity limits, sparsity, linearity) that select the reported explanation and show alternatives fit worse."
+    applies_when: "A predictive method's output is presented as the representation the model uses."
+    does_not_apply_when: ""
+    caveats: []
+    anchor: "Sec. 3; Sec. 4.4 'Concept-Based Approaches'"
+  - finding_id: dead_salmons_2026.F3
+    method_families: [component_attribution, circuits]
+    evidence_kind: argued
+    setting: "Causal mediation analysis and circuit discovery in networks with redundant pathways"
+    finding: >
+      The locus of a general mechanism is not identifiable through causal
+      mediation analysis due to overdeterminism; two circuits containing only one
+      of two parallel pathways both satisfy fidelity criteria
+    implication: "Causal effect sizes identify effects of interventions, not where a mechanism 'lives'."
+    maps_to: [alternative]
+    control: "Test for alternative sufficient pathways (joint ablations, alternative circuits)."
+    applies_when: "A causal-effect result is turned into a localization or 'the circuit' claim."
+    does_not_apply_when: ""
+    caveats: []
+    anchor: "Sec. 3; Sec. 4.4 'Causal Mediation Analysis', 'Circuit Discovery'"
+  - finding_id: dead_salmons_2026.F4
+    method_families: [any]
+    evidence_kind: argued
+    setting: "Consequences of non-identifiability"
+    finding: >
+      Non-identifiability implies (i) poor generalization, because fitting
+      explanations diverge off the observed data; (ii) sensitivity to design
+      choices (datasets, optimizers, hyperparameters traverse a manifold of
+      equally good explanations); (iii) false discovery that grows with the size
+      of the hypothesis space.
+    implication: "Results that change with reasonable design choices, or that were selected from large hypothesis spaces, should be reported as uncertain."
+    maps_to: [artifact, scope, selection]
+    control: "Vary data, seeds and hyperparameters; test on shifted distributions; account for the size of the searched hypothesis space."
+    applies_when: "Any interpretability result reported under a single configuration."
+    does_not_apply_when: ""
+    caveats: []
+    anchor: "Sec. 3 'Identifiability' (i)-(iii)"
+  - finding_id: dead_salmons_2026.F5
+    method_families: [any]
+    evidence_kind: argued
+    setting: "Statistical framing of explanations as estimates"
+    finding: >
+      Interpretability methods are estimators and should report confidence sets
+      or posteriors rather than point explanations; under non-identifiability
+      uncertainty is large and should be visible.
+    implication: "Point explanations without uncertainty overstate what the data support."
+    maps_to: [chance]
+    control: "Report bootstrap intervals, seed variation, or Bayesian credible sets for the explanation and its effect size."
+    applies_when: "An explanation or effect is reported as a single point estimate."
+    does_not_apply_when: ""
+    caveats: []
+    anchor: "Sec. 4.3 'Estimation with Finite Data'; Sec. 5.1; Sec. 5.3"
+  - finding_id: dead_salmons_2026.F6
+    method_families: [any]
+    evidence_kind: argued
+    setting: "Interpretability task as a triple (query distribution mu, surrogate class E, discrepancy D)"
+    finding: >
+      Every method implicitly fixes what is explained (queries), what counts as
+      an explanation (surrogate class) and how fit is measured; leaving these
+      implicit hides assumptions and makes identifiability unanalysable.
+    implication: "A claim cannot be evaluated unless its explanandum, explanation class and success metric are stated."
+    maps_to: [ill_posed]
+    control: "Ask the authors to state the query distribution, admissible explanation class and discrepancy measure behind each claim."
+    applies_when: "A claim's target behaviour, explanation class or success metric is left implicit."
+    does_not_apply_when: ""
+    caveats: []
+    anchor: "Sec. 4.3, Figure 3; Table 1 (appendix)"
+  - finding_id: dead_salmons_2026.F7
+    method_families: [any]
+    evidence_kind: argued
+    setting: "Appendix A: hypothesis test against a family of null models"
+    finding: >
+      A general correction for dead-salmon artifacts: build null models that keep
+      the architecture but destroy the mechanism (full weight re-initialization,
+      random orthogonal transforms of representations, label shuffling), rerun
+      the method B times, and compute a Monte Carlo p-value
+      (1 + #{T_null >= T_obs}) / (B + 1); for probing this removes some
+      discoveries and substantially reduces effect sizes.
+    implication: "Absent a null distribution, an interpretability statistic has no reference point."
+    maps_to: [untrained, chance]
+    control: "Monte Carlo randomization test with B null models and the (1+k)/(B+1) p-value; report effect size relative to the null."
+    applies_when: "Any explanatory statistic (probe accuracy, circuit fidelity, auto-interp score, IIA) is reported without a null distribution."
+    does_not_apply_when: "A matched null distribution is reported."
+    caveats:
+      - "The authors call this a 'very low bar': passing it does not establish the explanation."
+    anchor: "Sec. 4; Appendix A, Eq. (4)"
+  - finding_id: dead_salmons_2026.F8
+    method_families: [any]
+    evidence_kind: argued
+    setting: "Analogy with neuroimaging reforms (dead salmon fMRI; Eklund 2016; Vul 2009; Button 2013; Botvinik-Nezer 2020; Poldrack 2006)"
+    finding: >
+      Neuroimaging false positives arose from uncorrected multiple comparisons,
+      non-independent (circular) analyses inflating effects, small samples,
+      different teams reaching different results on the same data, and reverse
+      inference from activation to function; the same practices are present in
+      interpretability.
+    implication: "Practices that produced false positives in neuroscience should be checked for in interpretability work."
+    maps_to: [selection, chance]
+    control: "Correct for the number of components/features/layers searched; select and evaluate on disjoint data; report sample sizes and power; pre-specify analyses."
+    applies_when: "Results come from searching many units/layers/features, from selection and testing on the same data, from few examples, or from inferring function from activation."
+    does_not_apply_when: ""
+    caveats:
+      - "Analogy; the cited empirical evidence is from neuroscience, not interpretability."
+    anchor: "Sec. 1 (paragraphs 1-2 and the replication-crisis paragraph)"

@@ -1,0 +1,54 @@
+source_id: maudslay_cotterell_2021
+title: "Do Syntactic Probes Probe Syntax? Experiments with Jabberwocky Probing"
+authors: [Rowan Hall Maudslay, Ryan Cotterell]
+year: 2021
+venue: "NAACL 2021"
+url: "https://arxiv.org/abs/2106.02559"
+evidence_kind: empirical
+summary: >
+  Trains two syntactic probes (structural probe, perceptron probe) on BERT,
+  RoBERTa and GPT-2 using normal treebank sentences and evaluates them on
+  'Jabberwocky' sentences with the same parses but pseudowords. All probes
+  degrade substantially, and the margin over syntax-free baselines shrinks or
+  vanishes, showing that syntactic probes partly exploit semantic and
+  distributional cues.
+findings:
+  - finding_id: maudslay_cotterell_2021.F1
+    method_families: [probing]
+    evidence_kind: empirical
+    setting: "Perceptron and structural probes on BERT/RoBERTa/GPT-2-large, trained on EWT UD, tested on matched Jabberwocky sentences"
+    finding: >
+      On Jabberwocky data the perceptron probe loses 15.4 UUAS points on
+      average; with the structural probe, BERT's lead over a lexical-free
+      Majority baseline drops by 53% and RoBERTa's by 77%, and GPT-2 falls
+      below the Path baseline.
+    implication: >
+      A probe that does well on natural data may be using correlated cues
+      (semantics, word identity) rather than the targeted property; the claim
+      'the model encodes X' needs a test set where X is decoupled from those
+      cues.
+    maps_to: [confound]
+    control: >
+      Evaluate the probe on controlled or counterfactual inputs where the
+      target property is held fixed and confounding cues are removed (e.g.
+      pseudowords, templated sentences), and compare the margin over baselines.
+    applies_when: "A probing claim targets an abstract property (syntax, truth, sentiment) using natural-data probes only."
+    does_not_apply_when: "Probe training and evaluation data already control for the confounding cues."
+    caveats:
+      - "The authors note the drop may partly reflect the probe trained only on normal data; training on controlled data would be the stronger test."
+    anchor: "Sec. 5.2, Fig. 3"
+  - finding_id: maudslay_cotterell_2021.F2
+    method_families: [probing]
+    evidence_kind: empirical
+    setting: "Lexical-free baselines (Path, length-conditioned Majority tree) and uncontextual baselines (layer 0, fastText+position)"
+    finding: >
+      Baselines that contain no syntax score high (Majority DSpr 0.641 vs BERT
+      0.719) because parse structures are far from uniformly distributed;
+      single-number metrics can hide failures on the rare hard cases.
+    implication: "Probe scores are only interpretable relative to structure-only baselines; absolute numbers overstate what the representation encodes."
+    maps_to: [measurement]
+    control: "Report structure-only and uncontextual baselines and break results down by difficulty instead of one aggregate score."
+    applies_when: "Probe results are reported as aggregate scores without structure-only baselines."
+    does_not_apply_when: ""
+    caveats: []
+    anchor: "Sec. 5.1 'Additional Simple Baselines', Sec. 5.3"

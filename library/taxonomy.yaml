@@ -1,0 +1,1453 @@
+# Central risk taxonomy for the interpretability falsification agent. Hand-edited.
+#
+# Each risk applies to every method family and is routed by claim type only:
+#   claim_types: the kinds of claims it applies to ("any" = every claim type).
+# A claim is checked for every risk that lists one of its claim types.
+#
+# Method-specific knowledge lives in the source findings (sources/*.yaml). Each
+# finding links to the risks it is evidence for (field maps_to), names the method
+# families it applies to, and gives a control for them. A claim's judge sees the
+# findings for the claim's own method families and adapts their controls to the
+# paper; when no finding's control fits, it adapts the risk's
+# recommended_controls instead.
+#
+# scripts/risk-pipeline build-index validates the links and writes the reverse
+# index (risk -> findings) to index.json. Do not list findings here.
+
+version: "0.1.0"
+last_updated: "2026-11-06"
+
+# The kinds of explanation a claim can rest on, in groups. Claims and findings name families (the keys under each
+# group's `families`), never groups. The extractor sees every field of every family. A claim's judge sees findings
+# for the claim's own families first, then for other families in the same group, then findings tagged `any`.
+# `other` is for a claim whose method fits none of the families: it has no group, so it sees only `any` findings.
+# `any` is only for findings: they apply whatever the method.
+method_families:
+  attribution_scores:
+    explanation_produced: "Importance scores: one number per element (an input feature, an internal component or a training example) saying how much it contributes to an output."
+    families:
+      input_attribution:
+        explanation_produced: "Additive scores over input features: each feature gets a contribution, and the output is approximated by the sum of contributions relative to a baseline input. Stands in for the input-output function near one input."
+        checked_by_querying_model: "How the output would change for a given input if features were removed, replaced by a baseline or slightly changed (counterfactual). Attention weights read as attributions query nothing (observational)."
+        fit_measured_by: "Fidelity loss between the model's predictions and the reconstruction from the scores."
+        example_methods: "gradients, Integrated Gradients, SmoothGrad, Guided BackProp, GradCAM, DeepLIFT, LRP, SHAP, LIME, occlusion, attention-as-explanation"
+
+      component_attribution:
+        explanation_produced: "Scores over internal components (units, heads, layers, edges, token positions) or over concept directions in activation space, derived from the effect of intervening on them or from gradients. Stands in for the role each component or concept plays in an output. Subsumes causal tracing and patching scores, ablation importance and concept sensitivity scores."
+        checked_by_querying_model: "For a given input, the total, direct or indirect effect on the output of setting a component to the value it takes on another input (counterfactual). The same, with components set to fixed or averaged values, e.g. by zero or mean ablation, or with activations moved along a concept direction (interventional)."
+        fit_measured_by: "Difference between the predicted and the measured effects."
+        example_methods: "activation patching, causal tracing, causal mediation analysis, attribution patching, EAP and EAP-IG scores, resample ablation, ablation importance, rank-1 model editing used for localization, TCAV, ACE concept scoring, regression of the output on concept activations"
+
+      training_data_attribution:
+        explanation_produced: "Scores over training examples for an output. Stands in for the effect of the training set on the trained model."
+        checked_by_querying_model: "How the output would change had those examples been removed or reweighted during training (counterfactual, on training)."
+        fit_measured_by: "Difference between the predicted and the actual change."
+        example_methods: "influence functions, TracIn, datamodels, leave-one-out retraining"
+
+  mechanism_models:
+    explanation_produced: "Simpler models that stand in for the network's computation: a subgraph of it, a high-level algorithm aligned with it, an interpretable model replacing part of it, or a simple model of its whole input-output function."
+    families:
+      circuits:
+        explanation_produced: "Subgraphs of the model's computational graph (components or edges) claimed to carry the mechanism behind a behavior. Stand in for the full network on that behavior. A restricted case of causal abstraction: the high-level variables are the components themselves, with no learned alignment map."
+        checked_by_querying_model: "The model's outputs when everything outside the subgraph is ablated, e.g. by mean or zero ablation (interventional). The same, with the ablated activations patched in from specific other inputs (counterfactual)."
+        fit_measured_by: "Divergence between the full model's outputs and the circuit's outputs."
+        example_methods: "ACDC, EAP and EAP-IG with pruning, path-patching circuits, attribution graphs, exhaustive circuit enumeration"
+
+      causal_abstraction:
+        explanation_produced: "High-level algorithms (causal models) together with maps, usually learned, from the network's internal variables to the algorithms' variables. Stand in for the network's computation on a task. Circuits are the special case without a learned map (see circuits)."
+        checked_by_querying_model: "Whether the network, run on a base input with the aligned internal variables set to the values they take on a source input, gives the output the algorithm predicts for the same change (counterfactual). The same, with the variables set to values not taken from specific inputs (interventional)."
+        fit_measured_by: "How often the network and the algorithm disagree on these counterfactuals (one minus interchange intervention accuracy)."
+        example_methods: "interchange interventions, distributed alignment search, subspace activation patching, causal scrubbing"
+
+      replacement_models:
+        explanation_produced: "Interpretable models substituted for part of the network: sparse units computing a layer's output from its input (usually with error terms for what they miss), a decomposition of the weights into components each used by few inputs, or a layer of human-named concepts the output is computed from. Stand in for those layers or weights. Subsumes parameter decomposition and concept bottlenecks."
+        checked_by_querying_model: "Whether the network with the replacement produces the same outputs (observational). Whether intervening on replacement units, ablating weight components or setting concept values changes the original model's output as the replacement predicts (interventional; counterfactual when this is done per input)."
+        fit_measured_by: "Fraction of the model's loss or output recovered, size of the error terms or how exactly components sum to the original weights, and agreement between interventions on the replacement and on the model."
+        example_methods: "transcoders, cross-layer transcoders (the replacement models behind attribution graphs), skip transcoders, weight-sparse models trained to match a dense model, attribution-based parameter decomposition (APD), stochastic parameter decomposition (SPD), concept bottleneck models"
+
+      global_surrogates:
+        explanation_produced: "Simple, readable models of the whole input-output function, ignoring the internals (the global counterpart of input attribution). Stand in for the whole network."
+        checked_by_querying_model: "The model's outputs over the input distribution (observational)."
+        fit_measured_by: "Fidelity loss between the model and the simple model."
+        example_methods: "distillation into decision trees or rules, symbolic regression, linear surrogate models"
+
+  readouts:
+    explanation_produced: "Maps or directions from internal activations to a variable: a classifier predicting a target, a projection onto the output vocabulary, or a direction controlling a behavior."
+    families:
+      probing:
+        explanation_produced: "Classifiers or regressors, usually linear or shallow, trained to predict a target variable (external labels or properties of the input) from internal activations. Stand in for how the activations encode that variable. Subsumes concept activation vectors and erasure of a probed concept."
+        checked_by_querying_model: "How well the target can be predicted from the activations (observational). For erasure, how the output changes once the probed information is removed (interventional)."
+        fit_measured_by: "Classification or regression loss of the probe on held-out data, compared with baselines; for erasure, the change in task performance."
+        example_methods: "linear probe, MLP probe, structural probe, control tasks, concept activation vectors, linear representation claims, amnesic probing, INLP, LEACE"
+
+      lenses:
+        explanation_produced: "Maps from intermediate activations to the model's output vocabulary, either the model's own unembedding or a map trained per layer. Stand in for the prediction the model would make at that layer."
+        checked_by_querying_model: "The distribution over next tokens decoded from each layer, compared with the model's final output (observational)."
+        fit_measured_by: "Divergence (e.g. KL) between the decoded distribution and the model's final output distribution."
+        example_methods: "logit lens, tuned lens, attention lens, direct logit attribution read per layer"
+
+      steering_directions:
+        explanation_produced: "Directions in activation space claimed to represent a concept or behavior, shown by adding or subtracting them to change the model's output. Stand in for how the model controls that concept or behavior. Model editing used to localize knowledge belongs to component_attribution."
+        checked_by_querying_model: "How the output changes when the direction is added, subtracted or scaled at a layer (interventional)."
+        fit_measured_by: "Size and specificity of the change in the targeted behavior, against side effects on other behavior and on fluency."
+        example_methods: "steering vectors, activation addition, contrastive activation addition, representation engineering, manifold steering"
+
+  descriptions:
+    explanation_produced: "Concept labels or free text saying what a unit, an internal state or a computation means."
+    families:
+      unit_labelling:
+        explanation_produced: "Pairings of a unit, latent or direction with a human-interpretable concept or short description, based on what activates it. Stand in for the unit's activation function."
+        checked_by_querying_model: "Which natural or synthesized inputs activate the unit or direction, and whether the label predicts its activations on other inputs (observational)."
+        fit_measured_by: "How well the label predicts the unit's activations on held-out inputs (precision and recall), or how well people or models can simulate the unit from the label."
+        example_methods: "network dissection, top-activating examples, auto-interpretability (explanation and simulation scoring), feature visualization"
+
+      activation_verbalization:
+        explanation_produced: "Texts describing the content of an internal state, produced by decoding the activation with a model (the model itself or another one, possibly trained for this). Stand in for the information the activation carries."
+        checked_by_querying_model: "Whether the described content is present in the activations, e.g. by comparing with known properties of the input (observational), and affects the output when the activation is changed (interventional)."
+        fit_measured_by: "Accuracy of the descriptions against known properties of the input, or how well the activation can be reconstructed from the text."
+        example_methods: "Patchscopes, SelfIE, LatentQA, activation oracles, natural language autoencoders"
+
+      self_explanations:
+        explanation_produced: "Texts stating the causes of an output, written by the model about its own reasoning or by another model about its behavior. Stand in for the actual causes of the output."
+        checked_by_querying_model: "Whether the output changes when the stated causes are changed in the input or in the reasoning, e.g. by truncating, corrupting or paraphrasing the chain of thought, or by adding a biasing feature (counterfactual)."
+        fit_measured_by: "Inconsistency between what the text says and how the model behaves."
+        example_methods: "chain of thought, self-explanations, LLM-written explanations of behavior"
+
+  unsupervised_structure:
+    explanation_produced: "Structure found in activations without a target variable: a learned basis of features, or a geometric shape on which values are encoded."
+    families:
+      sparse_dictionaries:
+        explanation_produced: "Sets of directions, learned without labels and usually sparse, that reconstruct the activations at one or more sites; their units are then studied one by one. Stand in for the activations."
+        checked_by_querying_model: "The activations themselves (observational). The change in the model's loss when the reconstruction is spliced back into the model (interventional)."
+        fit_measured_by: "Reconstruction error traded off against sparsity; increase in the model's loss when the reconstruction replaces the activations."
+        example_methods: "sparse autoencoders, crosscoders (including for model diffing), and non-sparse decompositions such as PCA, NMF, ICA"
+
+      geometry:
+        explanation_produced: "Low-dimensional geometric structures in activation space (circles, curves, simplices, subspaces) on which a specific variable or set of states is encoded, possibly with how components transform them. Stand in for how the activations encode that variable. Scalar summaries of geometry (intrinsic dimension, similarity between representations) belong to internal_statistics."
+        checked_by_querying_model: "Whether activations for known values of the variable lie on the hypothesized structure, including on held-out values (observational). Whether patching, erasing or moving activations along the structure changes the output as the structure predicts (interventional, or counterfactual when values come from specific other inputs)."
+        fit_measured_by: "Goodness of fit of the structure to the activations, and agreement between the predicted and the actual effect of interventions along it."
+        example_methods: "feature manifolds, clustering SAE latents into multi-dimensional features, regression or PCA onto a hypothesized shape, supervised multi-dimensional scaling, simplex fitting for belief states, probes tiling a manifold, manifold patching or erasure"
+
+  summary_statistics:
+    explanation_produced: "Scalar summaries computed over many inputs, of the model's outputs or of its internals."
+    families:
+      performance_benchmarking:
+        explanation_produced: "Scalar summaries of how well the model performs (accuracy, calibration, perplexity) on a chosen set of inputs. Stand in for the model's behavior on the task."
+        checked_by_querying_model: "The distribution of the model's output scores on those inputs (observational)."
+        fit_measured_by: "Difference in expected performance between the model and what the explanation predicts."
+        example_methods: "standard benchmarks, challenge sets, CheckList, heuristic diagnosis"
+
+      internal_statistics:
+        explanation_produced: "Summary statistics of the model's internals, related to its behavior or to its training. Stand in for a property of the representations or parameters. Subsumes statistics of representations (intrinsic dimension, anisotropy, similarity between two representations) and of parameters or the loss landscape (e.g. the local learning coefficient). Tracking any explanation over training checkpoints is a setting, not a family: such studies belong to the family of what they track."
+        checked_by_querying_model: "The statistic computed on activations, parameters or the loss around the trained weights, compared across layers, inputs, models or checkpoints (observational)."
+        fit_measured_by: "How well changes in the statistic track the behavior or training changes it is said to explain, including the timing of those changes over training."
+        example_methods: "intrinsic dimension estimators (e.g. TwoNN), anisotropy measures, CKA, RSA, SVCCA, local learning coefficient, Hessian-based measures, developmental interpretability"
+
+  example_sets:
+    explanation_produced: "Sets of inputs, real or constructed, that stand for the model's behavior."
+    families:
+      counterfactual_examples:
+        explanation_produced: "Alternative inputs that differ from the original in a small or plausible way and change the output. Stand in for the model's decision boundary near the input."
+        checked_by_querying_model: "An input change that changes the model's output (counterfactual)."
+        fit_measured_by: "Whether the output actually changes, and how large or implausible the change has to be."
+        example_methods: "counterfactual explanations, contrastive edits, minimal-pair explanations"
+
+      example_based:
+        explanation_produced: "Sets of inputs or learned prototypes chosen by similarity. Stand in for how the model groups inputs. Subsumes examples similar in representation space and training texts matched to an output."
+        checked_by_querying_model: "Which inputs the model treats as similar in its representation space, or which training texts an output reproduces or closely matches (observational)."
+        fit_measured_by: "How well predictions made by similarity to the examples match the model's; for matched training texts, how much of the output they account for."
+        example_methods: "prototypes, ProtoPNet, nearest neighbors in representation space, representative examples, verbatim matching of outputs to training data"
+
+  other:
+    explanation_produced: "A method that fits none of the families above. Use it only when no family fits, not as a second family next to one that does."
+
+  any:
+    explanation_produced: "None in particular: general arguments that apply whatever the method, such as statistical or methodological points."
+
+claim_types:
+  exist: "Some explanation fits the behavior. E.g., 'We find a circuit with 90% faithfulness on IOI'."
+  cause: "The model uses this to produce the behavior. E.g., 'The model uses this direction to track sentiment'."
+  unique: "Only this explanation or location fits (exclusivity). E.g., 'The IOI circuit', 'the fact is stored in MLP 5'."
+  general: "The claim holds beyond what was tested. E.g., 'LMs represent truth linearly'."
+  compare: "One method or model does better than another. E.g., 'SAE probes beat linear probes out of distribution'."
+  label: "A unit or direction matches a human concept. E.g., 'Latent 1234 is a Golden Gate feature'."
+  absent: "Something is not represented or not used (a negative claim, whose typical failure is a false negative). E.g., 'This head is unimportant'."
+
+risks:
+
+  - risk_id: ill_posed
+    # was P0 ILL-POSED; replaces old risk_ids: unspecified_task
+    name: "The claim does not say what is explained, by what kind of explanation, or how success is measured."
+    definition: >
+      The claim does not state what behavior is explained (query distribution),
+      what counts as an explanation (explanation class), or how success is
+      measured, so no rival can be tested.
+    claim_types: [exist, unique, cause, label, general, compare, absent]
+    diagnostic_questions:
+      - "What inputs or behavior is the explanation about?"
+      - "What form can the explanation take (circuit, direction, concept set, map class)?"
+      - "Which metric decides whether it is right?"
+    applies_when: "The query distribution, explanation class or success metric behind a claim is left implicit."
+    does_not_apply_when: "All three are explicit and the claim is scoped to them."
+    recommended_controls:
+      - "State the query distribution, explanation class and success metric. The claim cannot be assessed until all three are stated."
+
+  - risk_id: chance
+    # was R1 CHANCE; replaces old risk_ids: no_uncertainty_quantification, no_inadequate_null_hypothesis (shuffled-label part)
+    name: "The result may be sampling noise."
+    definition: >
+      The result reflects sampling noise: finite inputs or prompts, seed
+      variation, or estimation noise. It is reported as a point estimate, or
+      it is not tested against what chance alone (no real relationship)
+      would produce.
+    claim_types: [exist, unique, cause, label, general, compare, absent]
+    diagnostic_questions:
+      - "How variable is the result across samples, seeds and reasonable hyperparameters?"
+      - "Are intervals, error bars or stability metrics reported?"
+      - "Is the effect tested against chance level (a permutation or shuffled-label null), not just compared with zero?"
+    applies_when: "An explanation, importance score or effect is reported as a point estimate, or without a test against chance level."
+    does_not_apply_when: "Intervals or stability across resamples are reported, and the effect is tested against chance level."
+    recommended_controls:
+      - "Show the result is stable across the relevant sources of variation. The claim is falsified if its interval includes the null value, or the reported structure does not recur across resamples."
+      - "Bootstrap examples or prompts and recompute the explanation."
+      - "Rerun across seeds."
+      - "Report intervals or credible sets for effects and importances."
+      - "Permutation test: shuffle labels or input-output pairings, recompute the statistic many times, and report where the observed value falls in this null distribution (same p-value computation as the null-model recipe under untrained)."
+      - "Compare effects with chance level, not zero, when chance is not zero."
+      - "For structural results, report overlap or stability metrics."
+
+  - risk_id: selection
+    # was R2 SELECTION; replaces old risk_ids: multiple_comparisons_selection, circular_analysis, forking_paths, sae_baseline_underperformance (missing-baseline part)
+    name: "The result may be the lucky winner of a search, or win only against weak or missing baselines."
+    definition: >
+      The reported item (layer, head, neuron, latent, concept, configuration,
+      method) was chosen from many candidates, on the evaluation data, or after
+      seeing results; or a comparison is made against weak baselines: strong
+      established alternatives are missing, or the baselines got less tuning
+      and design freedom than the proposed method.
+    claim_types: [exist, unique, cause, label, general, compare, absent]
+    diagnostic_questions:
+      - "How many candidates were searched?"
+      - "Would the best of that many random candidates look as good?"
+      - "Were selection and evaluation done on disjoint data?"
+      - "Are the strongest established alternatives for this task included as baselines, including simpler non-interpretability methods?"
+      - "Were baselines given the same tuning, pooling and selection freedoms?"
+      - "Which choices were made after looking at results?"
+    applies_when: "The reported item was picked from a search or selected on the evaluation data, or a comparison or usefulness claim is made without the strongest established baselines, or against baselines that got less tuning."
+    does_not_apply_when: "Selection is on held-out data, the search size is reported or corrected for, and the strongest established baselines are included and equally tuned."
+    recommended_controls:
+      - "Show the selected result survives the search that produced it (report search size). The claim is falsified if the selected item does not beat the best-of-N null, fails on fresh data, or loses its advantage against the strongest equally tuned baseline."
+      - "Run the same selection over random units or labels and report the distribution of best-of-N scores."
+      - "Make every selection on validation data and report test results once."
+      - "Include the strongest established baselines for the task, including simple non-interpretability ones, not only other interpretability methods."
+      - "Give baselines the same design freedoms and report all variants tried."
+      - "Pre-specify analyses or confirm on fresh data."
+
+  - risk_id: untrained
+    # was R3 UNTRAINED; replaces old risk_ids: no_inadequate_null_hypothesis
+    # caveat: The right null depends on the claim. Random networks still carry token identity, so they are too weak when the claim is about what training adds beyond the embeddings.
+    name: "An untrained network would show the same result."
+    definition: >
+      The same pipeline produces a comparable result without training: on a
+      randomized network. The statistic reflects architecture and input
+      statistics. (A shuffled-label null tests chance, not training: see
+      chance. A random-direction null tests whether a unit is special within
+      the trained model: see measurement.)
+    claim_types: [exist, unique, cause, label, compare]
+    diagnostic_questions:
+      - "What null computational hypothesis should this result beat?"
+      - "Would the same pipeline give a plausible result on randomized weights?"
+      - "Is the effect reported relative to a matched null or only to chance?"
+    applies_when: "A headline statistic (probe accuracy, auto-interp score, faithfulness, IIA, attribution similarity) is reported without a matched null."
+    does_not_apply_when: "A matched null (randomized weights, random rotations) is reported and the result clearly exceeds it."
+    recommended_controls:
+      - "Compare the result with the same analysis on a null that keeps the architecture but destroys the learned mechanism. The claim is falsified if the trained and null results cannot be told apart."
+      - "Randomize and permute different parts of the pipeline: data, labels, weights, embeddings etc."
+      - "Null distribution: build B null models, recompute the statistic T on each, report p = (1 + #{T_null >= T_obs}) / (B + 1) and the effect size relative to the null mean."
+      - "If none can be run: report the trained-minus-null gap rather than the raw score."
+
+  - risk_id: confound
+    # was R4 CONFOUND; replaces old risk_ids: no_inadequate_null_hypothesis, probe_dataset_artifacts
+    name: "Input cues correlated with the property may produce the result."
+    definition: >
+      Input cues correlated with the target property (lexical content, surface
+      form, corpus region) produce the result, not the property itself.
+    claim_types: [exist, cause, label, general, compare, absent]
+    diagnostic_questions:
+      - "Could the label be predicted from input surface features alone?"
+      - "Were controlled or counterfactually balanced inputs used?"
+    applies_when: "The target property may be predictable from surface cues of the inputs, e.g. in automatically built or natural datasets."
+    does_not_apply_when: "Surface baselines and controlled or counterfactually balanced inputs show a clear margin."
+    recommended_controls:
+      - "Show the result holds when the target property is decoupled from correlated cues. The claim is falsified if a surface baseline matches the result, or the margin vanishes on controlled inputs."
+      - "Evaluate on counterfactually balanced or controlled inputs."
+
+  - risk_id: artifact
+    # was R5 ARTIFACT; replaces old risk_ids: design_choice_sensitivity, off_distribution_intervention
+    name: "The method itself may create the result."
+    definition: >
+      The method creates the result: its objective, capacity, approximation,
+      intervention or configuration produces it, not the model.
+    claim_types: [exist, unique, cause, label, general, compare, absent]
+    diagnostic_questions:
+      - "Which analysis choices were made, and were alternatives tried?"
+      - "Would the conclusion survive nearby choices (layers, seeds, metrics, datasets, corruptions)?"
+      - "For interventions: are intervened activations in distribution?"
+      - "Would a less expressive or exact estimator give the same result?"
+    applies_when: "The result comes from a single configuration, an approximate or expressive estimator, or interventions that may push activations off distribution."
+    does_not_apply_when: "A sensitivity analysis over the main choices is reported, and interventions are shown to stay in distribution."
+    recommended_controls:
+      - "Show the result does not depend on the method's own choices. The claim is falsified if reasonable alternative choices reverse or erase it."
+      - "Repeat the analysis under the most consequential alternative choices and report agreement."
+      - "Compare approximate and exact estimators where both exist."
+
+  - risk_id: alternative
+    # was R6 ALTERNATIVE; replaces old risk_ids: underspecification, overdetermination
+    # caveat: Where a theorem shows no test within the evidence class can decide, the claim risk is blocked, not open.
+    # caveat: Overdetermination changes what interventions license; it does not make them useless.
+    # caveat: Some claims only need a useful surrogate; then frame them that way.
+    name: "Other explanations fit the evidence equally well."
+    definition: >
+      Other explanations fit the same evidence equally well, so the reported one
+      is selected by unstated inductive biases. Includes redundant sufficient
+      pathways, which make necessity tests understate importance and make "the"
+      locus non-unique.
+    claim_types: [unique, cause, label, absent]
+    diagnostic_questions:
+      - "Could another incompatible explanation achieve the same fidelity or score?"
+      - "What observation or intervention would distinguish the proposed explanation from alternatives?"
+      - "Could another pathway independently produce the same behavior?"
+      - "Are necessity and sufficiency tested separately?"
+    applies_when: "A single explanation, circuit, algorithm or location is presented as the explanation, or a component is called unimportant from single ablation."
+    does_not_apply_when: "Alternatives are searched for and ruled out by discriminating tests, redundancy is characterized, or the claim is framed as existence or as an intervention effect."
+    recommended_controls:
+      - "Show the alternatives fit worse. The claim is falsified if an alternative explanation fits as well."
+      - "Search for alternative explanations with comparable fit (other seeds, methods, hypothesis classes)."
+      - "Design queries where the proposed explanation and alternatives predict different outcomes."
+      - "Ablate groups of candidate redundant components, not only one; measure downstream compensation."
+      - "Support a localization or uniqueness claim with convergent evidence from several methods."
+
+  - risk_id: unused
+    # was R7 UNUSED; replaces old risk_ids: encoded_not_used, reverse_inference
+    name: "It is there, but the model may not use it."
+    definition: >
+      The thing is present, active or decodable but plays no role in the
+      computation of the behavior (including stated reasoning that the answer
+      does not depend on).
+    claim_types: [unique, cause, label]
+    diagnostic_questions:
+      - "Does behavior change when the represented quantity is removed or altered?"
+      - "Could the information be present but unused?"
+    applies_when: "Decodability, activation or stated reasoning is used to claim the model uses something."
+    does_not_apply_when: "Interventions show the behavior depends on it."
+    recommended_controls:
+      - "Intervene on it and show the behavior depends on it. The claim is falsified if the intervention leaves the behavior unchanged."
+      - "Ablate, project out or patch the direction, feature or component and measure behavior."
+      - "Include a control property known to be irrelevant."
+
+  - risk_id: scope
+    # was R8 SCOPE; replaces old risk_ids: query_distribution_mismatch, prompt_or_template_sensitivity, model_checkpoint_specificity, safety_relevance_overextension
+    name: "The result may hold only where it was tested."
+    definition: >
+      The result holds only on the tested inputs, template, model, task or
+      setting, while the claim covers more.
+    claim_types: [exist, unique, cause, label, general, compare, absent]
+    diagnostic_questions:
+      - "What was the explanation validated on, and what does the claim cover?"
+      - "Does the result hold under paraphrases, other templates, other checkpoints or sizes?"
+      - "For safety claims: would the result hold under realistic or adversarial conditions?"
+    applies_when: "The claim covers more inputs, templates, models, tasks or settings than were tested, including safety implications."
+    does_not_apply_when: "The claim is scoped to what was tested, or validated across the range it covers."
+    recommended_controls:
+      - "Show the result holds across the range the claim covers. The claim is falsified if the result fails on part of the range it claims."
+      - "Evaluate on held-out query families and structurally shifted distributions, reported separately."
+      - "Repeat on nearby checkpoints, sizes or architectures."
+
+  - risk_id: measurement
+    # was R9 MEASUREMENT; replaces old risk_ids: metric_proxy_mismatch, plausibility_as_evidence, reverse_inference, no_inadequate_null_hypothesis (random-direction part)
+    name: "The metric or judge may not track the claimed property."
+    definition: >
+      The metric or judge does not track the claimed property: a proxy metric
+      can be high while the property is absent, or labels and examples are
+      accepted because they look plausible to people or LLM judges.
+    claim_types: [exist, unique, cause, label, general, compare, absent]
+    diagnostic_questions:
+      - "What would make this metric high while the claim is false?"
+      - "Does the metric respond correctly on positive and negative controls?"
+      - "Is the evidence mainly qualitative (figures, selected examples, labels), and how were examples selected?"
+      - "What else activates this unit or direction (precision and recall of the label)?"
+      - "Would random directions in the same model receive equally convincing labels or scores?"
+    applies_when: "A proxy metric, a plausibility judgment, or labels from top examples carry the claim."
+    does_not_apply_when: "The metric or labels are validated quantitatively against negatives."
+    recommended_controls:
+      - "Show the metric or judge discriminates cases where the property is present from cases where it is absent. The claim is falsified if the metric or judge scores negatives as highly as positives."
+      - "Run positive and negative controls for the metric; add metrics aligned with the claim."
+      - "Show random and negative examples alongside positives, with the selection procedure."
+      - "Measure label precision and recall on held-out data."
+      - "Apply the same labelling or scoring to random directions in the same model, blind to condition."
+
+  # # ------------------------------------------------------------------ root causes
+
+  # - risk_id: underspecification
+  #   kind: root_cause
+  #   name: "Explanation is not identified by the evidence"
+  #   definition: >
+  #     Many incompatible explanations fit the observed traces or behaviour
+  #     equally well, so the reported one is selected by unstated inductive
+  #     biases rather than by the data.
+  #   method_families: [any]
+  #   claim_types: [any]
+  #   root_causes: []
+  #   diagnostic_questions:
+  #     - "What exact explanatory question is being answered, and what class of explanations was allowed?"
+  #     - "Could another incompatible explanation achieve the same fidelity or score?"
+  #     - "What observation or intervention would distinguish the proposed explanation from alternatives?"
+  #   applies_when: "A single explanation is presented as the explanation."
+  #   does_not_apply_when: "Alternatives are searched for and ruled out by discriminating tests, or the claim is explicitly a pragmatic surrogate."
+  #   recommended_controls:
+  #     - "Search for alternative explanations with comparable fit (other seeds, methods, hypothesis classes)."
+  #     - "Design queries where the proposed explanation and alternatives predict different outcomes."
+  #   null_model_recipe: ""
+  #   evidence_standard:
+  #     minimum: "State the query, hypothesis class and metric, and discuss plausible alternatives."
+  #     stronger: "Show discriminating tests rule out the main alternatives."
+  #   status: trusted
+  #   replaces: [non_identifiability_of_explanation]
+  #   caveats:
+  #     - "Some claims only need a useful surrogate; then frame them that way."
+
+  # - risk_id: overdetermination
+  #   kind: root_cause
+  #   name: "Redundant sufficient pathways"
+  #   definition: >
+  #     Several independently sufficient pathways produce the behaviour, so
+  #     necessity tests understate importance and 'the' mechanism or locus is not
+  #     unique.
+  #   method_families: [any]
+  #   claim_types: [causally_uses, localizes_to_component, implements_algorithm]
+  #   root_causes: []
+  #   diagnostic_questions:
+  #     - "Could another pathway independently produce the same behaviour?"
+  #     - "Are necessity and sufficiency tested separately?"
+  #     - "Does ablation trigger compensation elsewhere?"
+  #   applies_when: "Claims rest on ablation/patching of individual components."
+  #   does_not_apply_when: "Redundancy is characterised (joint ablations, alternative pathways searched)."
+  #   recommended_controls:
+  #     - "Ablate groups of candidate redundant components, not only one."
+  #     - "Measure downstream compensation after ablation."
+  #   null_model_recipe: ""
+  #   evidence_standard:
+  #     minimum: "Do not equate causal effect with unique localization."
+  #     stronger: "Characterise redundancy, necessity and sufficiency."
+  #   status: trusted
+  #   replaces: [causal_overdetermination_hydra]
+  #   caveats:
+  #     - "Overdetermination changes what interventions license; it does not make them useless."
+
+  # - risk_id: design_choice_sensitivity
+  #   kind: root_cause
+  #   name: "Result depends on arbitrary analysis choices"
+  #   definition: >
+  #     Reasonable alternative choices of dataset, hyperparameters, metric,
+  #     corruption method, layer or seed would change the conclusion.
+  #   method_families: [any]
+  #   claim_types: [any]
+  #   root_causes: [underspecification]
+  #   diagnostic_questions:
+  #     - "Which analysis choices were made, and were alternatives tried?"
+  #     - "Would the conclusion survive nearby choices (layers, seeds, metrics, datasets)?"
+  #   applies_when: "Results are reported under one configuration."
+  #   does_not_apply_when: "A sensitivity analysis over the main choices is reported."
+  #   recommended_controls:
+  #     - "Repeat the analysis under the most consequential alternative choices and report agreement."
+  #   null_model_recipe: ""
+  #   evidence_standard:
+  #     minimum: "Report the configuration and why it was chosen."
+  #     stronger: "Show robustness across reasonable alternatives."
+  #   status: trusted
+  #   replaces: []
+  #   caveats: []
+
+  # - risk_id: no_inadequate_null_hypothesis
+  #   kind: root_cause
+  #   name: "No/inadequate null model and/or baseline"
+  #   definition: >
+  #     The statistic supporting the claim (probe accuracy, auto-interp score,
+  #     fidelity, IIA, attribution similarity) is not compared with what the same
+  #     pipeline produces on a randomized network, shuffled labels, random
+  #     directions or a simple baseline.
+  #   method_families: [any]
+  #   claim_types: [any]
+  #   root_causes: []
+  #   diagnostic_questions:
+  #     - "What null computational hypothesis should this result beat?"
+  #     - "Would the same pipeline give a plausible result on randomized weights, shuffled labels or random directions?"
+  #     - "Is the effect reported relative to a meaningful null or only to chance?"
+  #   applies_when: "A headline statistic is reported without a matched null or baseline."
+  #   does_not_apply_when: "A matched null distribution or strong baseline is reported."
+  #   recommended_controls:
+  #     - "Rerun the full pipeline on weight-randomized copies of the model (norm-matched; with and without embeddings)."
+  #     - "Use label shuffles, random orthogonal transforms or random directions where they match the claim."
+  #   null_model_recipe: >
+  #     Build B null models that keep the architecture but destroy the mechanism
+  #     (re-initialized weights, shuffled labels, random rotations); recompute the
+  #     statistic T on each; report p = (1 + #{T_null >= T_obs}) / (B + 1) and the
+  #     effect size relative to the null mean (dead_salmons_2026, Appendix A).
+  #   evidence_standard:
+  #     minimum: "Include a null baseline matched to the method and claim."
+  #     stronger: "Report a null distribution and effect size relative to it."
+  #   status: trusted
+  #   replaces: [missing_randomized_null_model, baseline_absence, no_null_hypothesis]
+  #   caveats:
+  #     - "The right null is claim-dependent; random networks still carry token identity, so they can be too weak or the wrong null when the claim is about what training adds beyond the embeddings."
+
+  # - risk_id: no_uncertainty_quantification
+  #   kind: practice_risk
+  #   name: "No uncertainty on the explanation"
+  #   definition: >
+  #     An explanation, importance score or effect size is reported as a point
+  #     estimate without variability over samples, seeds, prompts or
+  #     hyperparameters.
+  #   method_families: [any]
+  #   claim_types: [any]
+  #   root_causes: [underspecification]
+  #   diagnostic_questions:
+  #     - "How variable is the result across samples, seeds and reasonable hyperparameters?"
+  #     - "Are intervals, error bars or stability metrics reported?"
+  #   applies_when: "Point estimates only."
+  #   does_not_apply_when: "Bootstrap intervals, seed variation or credible sets are reported."
+  #   recommended_controls:
+  #     - "Bootstrap examples/prompts and recompute the explanation; rerun across seeds."
+  #     - "Report overlap/stability metrics for structural results (e.g. Jaccard of circuits)."
+  #   null_model_recipe: ""
+  #   evidence_standard:
+  #     minimum: "Report stability across at least one relevant source of variation."
+  #     stronger: "Provide confidence sets or a full uncertainty analysis."
+  #   status: trusted
+  #   replaces: [missing_uncertainty_quantification, small_sample]
+  #   caveats: []
+
+  # - risk_id: unspecified_task
+  #   kind: root_cause
+  #   name: "Explanandum, explanation class or success metric unstated"
+  #   definition: >
+  #     The claim does not state what behaviour (query distribution) is explained,
+  #     what counts as an explanation, or how success is measured, so it cannot be
+  #     tested or compared.
+  #   method_families: [any]
+  #   claim_types: [any]
+  #   root_causes: []
+  #   diagnostic_questions:
+  #     - "What inputs/behaviour is the explanation about?"
+  #     - "What form can the explanation take (circuit, direction, concept set, map class)?"
+  #     - "Which metric decides whether it is right?"
+  #   applies_when: "Any of the three is implicit."
+  #   does_not_apply_when: "All three are explicit."
+  #   recommended_controls:
+  #     - "Restate the claim with its query distribution, explanation class and metric."
+  #   null_model_recipe: ""
+  #   evidence_standard:
+  #     minimum: "All three stated."
+  #     stronger: "Justified choices, with the claim scoped to them."
+  #   status: trusted
+  #   replaces: []
+  #   caveats: []
+
+  # # --------------------------------------------------------------- practice risks
+
+  # - risk_id: multiple_comparisons_selection
+  #   kind: practice_risk
+  #   name: "Selection from many candidates without correction"
+  #   definition: >
+  #     The reported layer, head, neuron, latent, feature, concept or
+  #     configuration was the best of many searched, and significance or effect
+  #     size is not adjusted for the search.
+  #   method_families: [any]
+  #   claim_types: [any]
+  #   root_causes: [underspecification, no_inadequate_null_hypothesis]
+  #   diagnostic_questions:
+  #     - "How many candidates (layers, units, latents, prompts, configurations) were searched?"
+  #     - "Would the best of that many random candidates look as good?"
+  #     - "Are null or failed analyses reported?"
+  #   applies_when: "Results come from picking the best of a search."
+  #   does_not_apply_when: "Selection is on held-out data and the search size is reported or corrected for."
+  #   recommended_controls:
+  #     - "Report the size of the search; compare with the best-of-N under a null."
+  #     - "Confirm the selected item on fresh data."
+  #   null_model_recipe: "Run the same selection over random units/labels and report the distribution of best-of-N scores."
+  #   evidence_standard:
+  #     minimum: "Report the search space and selection procedure."
+  #     stronger: "Confirm on held-out data or correct for multiplicity."
+  #   status: trusted
+  #   replaces: [false_positive_pressure]
+  #   caveats:
+  #     - "Exploration is fine if the claim is scoped as exploratory."
+
+  # - risk_id: circular_analysis
+  #   kind: practice_risk
+  #   name: "Selection and evaluation on the same data"
+  #   definition: >
+  #     Components, features, layers or hyperparameters are selected on the same
+  #     examples used to report performance (double dipping), inflating effects.
+  #   method_families: [any]
+  #   claim_types: [any]
+  #   root_causes: [no_inadequate_null_hypothesis]
+  #   diagnostic_questions:
+  #     - "Were selection and evaluation done on disjoint data?"
+  #     - "Was the test set used to choose anything (layer, threshold, method)?"
+  #   applies_when: "The reported numbers come from the data used for selection."
+  #   does_not_apply_when: "A held-out split is used for all reported numbers."
+  #   recommended_controls:
+  #     - "Make every selection on validation data and report test results once."
+  #   null_model_recipe: ""
+  #   evidence_standard:
+  #     minimum: "Separate selection and evaluation data."
+  #     stronger: "Pre-specify analyses or confirm on new data."
+  #   status: trusted
+  #   replaces: []
+  #   caveats: []
+
+  # - risk_id: reverse_inference
+  #   kind: practice_risk
+  #   name: "Inferring function from activation"
+  #   definition: >
+  #     Because a unit or direction is active on X, it is concluded that it
+  #     represents or computes X, without checking what else activates it or what
+  #     it does when intervened on.
+  #   method_families: [any]
+  #   claim_types: [encodes, localizes_to_component, implements_algorithm, safety_relevant]
+  #   root_causes: [underspecification]
+  #   diagnostic_questions:
+  #     - "What else activates this unit/direction (recall and precision of the label)?"
+  #     - "Does intervening on it change behaviour related to X?"
+  #   applies_when: "A function or concept label is inferred from activation patterns."
+  #   does_not_apply_when: "Label precision/recall and causal tests are reported."
+  #   recommended_controls:
+  #     - "Measure the label's precision and recall on held-out data; test causal effects."
+  #   null_model_recipe: ""
+  #   evidence_standard:
+  #     minimum: "Report precision/recall of the label beyond top examples."
+  #     stronger: "Add causal evidence linking the unit to the function."
+  #   status: trusted
+  #   replaces: []
+  #   caveats: []
+
+  # - risk_id: forking_paths
+  #   kind: practice_risk
+  #   name: "Researcher degrees of freedom and unequal baselines"
+  #   definition: >
+  #     Many analysis choices were made after seeing data, or the proposed method
+  #     received more tuning and design freedom than its baselines.
+  #   method_families: [any]
+  #   claim_types: [any]
+  #   root_causes: [design_choice_sensitivity]
+  #   diagnostic_questions:
+  #     - "Were baselines given the same tuning, pooling and selection freedoms?"
+  #     - "Which choices were made after looking at results?"
+  #   applies_when: "Comparisons with baselines, or analyses with many undocumented choices."
+  #   does_not_apply_when: "Choices are pre-specified and baselines are equally tuned."
+  #   recommended_controls:
+  #     - "Give baselines the same design freedoms; report all variants tried."
+  #   null_model_recipe: ""
+  #   evidence_standard:
+  #     minimum: "Document the choices and baseline tuning."
+  #     stronger: "Pre-registration or held-out confirmation."
+  #   status: trusted
+  #   replaces: [false_positive_pressure]
+  #   caveats: []
+
+  # - risk_id: plausibility_as_evidence
+  #   kind: practice_risk
+  #   name: "Plausible-looking output taken as evidence"
+  #   definition: >
+  #     Visualizations, top-activating examples, labels or explanations are
+  #     treated as evidence because they look meaningful to people (or LLM
+  #     judges), without quantitative or causal validation; examples may be
+  #     cherry-picked.
+  #   method_families: [any]
+  #   claim_types: [any]
+  #   root_causes: [no_inadequate_null_hypothesis]
+  #   diagnostic_questions:
+  #     - "Is the evidence mainly qualitative (figures, selected examples, labels)?"
+  #     - "Would random directions, random networks or wrong answers produce equally plausible output?"
+  #     - "How were the shown examples selected?"
+  #   applies_when: "Qualitative plausibility carries the claim."
+  #   does_not_apply_when: "Quantitative validation and random/negative controls back the qualitative evidence."
+  #   recommended_controls:
+  #     - "Show random and negative examples; quantify; compare to random directions or networks."
+  #   null_model_recipe: "Present the same visualization/labelling for random directions or a random network, blind to condition."
+  #   evidence_standard:
+  #     minimum: "Representative positives and negatives with selection procedure."
+  #     stronger: "Quantified precision/recall plus causal tests."
+  #   status: trusted
+  #   replaces: [feature_interpretation_cherry_picking, visualization_overclaiming]
+  #   caveats: []
+
+  # - risk_id: query_distribution_mismatch
+  #   kind: practice_risk
+  #   name: "Evaluated on a narrower distribution than claimed"
+  #   definition: >
+  #     The explanation was found and validated on a narrow input or query
+  #     distribution but the claim is about the model in general or about other
+  #     distributions.
+  #   method_families: [any]
+  #   claim_types: [any]
+  #   root_causes: [underspecification]
+  #   diagnostic_questions:
+  #     - "What distribution was the explanation validated on, and what does the claim cover?"
+  #     - "Do observational, interventional and out-of-distribution queries agree?"
+  #   applies_when: "Claim scope exceeds the tested distribution."
+  #   does_not_apply_when: "The claim is scoped to the tested distribution or validated out of distribution."
+  #   recommended_controls:
+  #     - "Evaluate on held-out query families and shifted distributions; narrow the claim otherwise."
+  #   null_model_recipe: ""
+  #   evidence_standard:
+  #     minimum: "State and match the query distribution."
+  #     stronger: "Show generalization across the query families the claim needs."
+  #   status: trusted
+  #   replaces: [query_distribution_mismatch]
+  #   caveats: []
+
+  # - risk_id: metric_proxy_mismatch
+  #   kind: practice_risk
+  #   name: "Metric does not measure the claimed property"
+  #   definition: >
+  #     The reported metric (reconstruction, auto-interp score, accuracy,
+  #     faithfulness score, human preference) is a proxy that can be high while
+  #     the claimed property is absent.
+  #   method_families: [any]
+  #   claim_types: [any]
+  #   root_causes: [unspecified_task]
+  #   diagnostic_questions:
+  #     - "What would make this metric high while the claim is false?"
+  #     - "Does the metric respond correctly on positive and negative controls?"
+  #   applies_when: "A proxy metric carries the claim."
+  #   does_not_apply_when: "The metric is validated against the property or complemented by aligned metrics."
+  #   recommended_controls:
+  #     - "Add metrics aligned with the claim; run positive and negative controls for the metric."
+  #   null_model_recipe: ""
+  #   evidence_standard:
+  #     minimum: "Justify the metric."
+  #     stronger: "Robust across appropriate metrics."
+  #   status: trusted
+  #   replaces: [metric_proxy_mismatch]
+  #   caveats: []
+
+  # - risk_id: prompt_or_template_sensitivity
+  #   kind: practice_risk
+  #   name: "Result specific to a prompt template"
+  #   definition: >
+  #     The finding depends on an exact prompt format, template, token positions or
+  #     tokenization and may not hold for paraphrases.
+  #   method_families: [any]
+  #   claim_types: [encodes, causally_uses, localizes_to_component, implements_algorithm, generalizes, self_explanation_faithful]
+  #   root_causes: [design_choice_sensitivity]
+  #   diagnostic_questions:
+  #     - "Does the result hold under paraphrases or other templates?"
+  #     - "Are positions or special tokens driving the effect?"
+  #   applies_when: "Experiments use one template family."
+  #   does_not_apply_when: "Robustness across templates is shown or the claim is template-scoped."
+  #   recommended_controls:
+  #     - "Rerun on paraphrased templates; control position and tokenization."
+  #   null_model_recipe: ""
+  #   evidence_standard:
+  #     minimum: "Scope to the tested template."
+  #     stronger: "Robust across template families."
+  #   status: candidate
+  #   replaces: [prompt_or_template_sensitivity]
+  #   caveats: []
+
+  # - risk_id: model_checkpoint_specificity
+  #   kind: practice_risk
+  #   name: "Finding specific to one model or checkpoint"
+  #   definition: >
+  #     The claim generalizes beyond the single model, size or checkpoint studied.
+  #   method_families: [any]
+  #   claim_types: [generalizes, safety_relevant, method_quality]
+  #   root_causes: [query_distribution_mismatch]
+  #   diagnostic_questions:
+  #     - "Is the claim about this model only or a broader class?"
+  #     - "Were other checkpoints, sizes, seeds or architectures tested?"
+  #   applies_when: "General claims from one model."
+  #   does_not_apply_when: "Several models/checkpoints are tested, or the claim is scoped."
+  #   recommended_controls:
+  #     - "Repeat on nearby checkpoints, sizes or architectures; narrow the claim otherwise."
+  #   null_model_recipe: ""
+  #   evidence_standard:
+  #     minimum: "Scope to the tested model."
+  #     stronger: "Cross-model robustness for general claims."
+  #   status: candidate
+  #   replaces: [model_checkpoint_specificity]
+  #   caveats: []
+
+  # - risk_id: safety_relevance_overextension
+  #   kind: practice_risk
+  #   name: "Safety relevance asserted, not shown"
+  #   definition: >
+  #     Safety implications (monitoring, deception detection, control) are drawn
+  #     from experiments that do not test them in realistic or adversarial
+  #     settings.
+  #   method_families: [any]
+  #   claim_types: [safety_relevant]
+  #   root_causes: [query_distribution_mismatch]
+  #   diagnostic_questions:
+  #     - "Which safety claim follows from the experiment, and which is motivation?"
+  #     - "Would the result hold under realistic or adversarial conditions?"
+  #   applies_when: "Safety language goes beyond the tested setting."
+  #   does_not_apply_when: "The mechanism is shown to matter in the safety-relevant setting."
+  #   recommended_controls:
+  #     - "Test in a realistic or adversarial setting; separate motivation from evidence."
+  #   null_model_recipe: ""
+  #   evidence_standard:
+  #     minimum: "Label speculative safety language as such."
+  #     stronger: "Demonstrate the effect in a safety-relevant setting."
+  #   status: candidate
+  #   replaces: [safety_relevance_overextension]
+  #   caveats: []
+
+  # # ------------------------------------------------------------- method risks: probing
+
+  # - risk_id: random_representation_probe_success
+  #   kind: method_risk
+  #   name: "Probe succeeds on random or untrained representations"
+  #   definition: >
+  #     Probes reach high accuracy on representations from randomly initialized
+  #     networks or on input embeddings alone, so probe accuracy on a trained
+  #     model does not show that training produced the property.
+  #   method_families: [probing_representations]
+  #   claim_types: [encodes, localizes_to_component, method_quality, generalizes]
+  #   root_causes: [no_inadequate_null_hypothesis, underspecification]
+  #   diagnostic_questions:
+  #     - "Is a random-weight version of the model probed with the same probe and layer?"
+  #     - "Is an embedding-only (layer 0) baseline reported?"
+  #   applies_when: "Probe accuracy is presented as evidence a trained model encodes X."
+  #   does_not_apply_when: "Random-weight and embedding baselines are reported and the gap is the evidence."
+  #   recommended_controls:
+  #     - "Probe a weight-randomized copy and the embedding layer; report the gap."
+  #   null_model_recipe: "Same probe, same layer, on re-initialized weights (norm-matched), with and without the trained embeddings."
+  #   evidence_standard:
+  #     minimum: "Gap over random and embedding baselines."
+  #     stronger: "Gap plus causal evidence of use."
+  #   status: trusted
+  #   replaces: []
+  #   caveats: []
+
+  # - risk_id: probe_dataset_artifacts
+  #   kind: method_risk
+  #   name: "Probe exploits dataset artifacts"
+  #   definition: >
+  #     Labels are predictable from surface or lexical features of the inputs or
+  #     training data, so the probe can succeed without the representation encoding
+  #     the target property.
+  #   method_families: [sparse_dictionary_features, probing_representations]
+  #   claim_types: [encodes, method_quality]
+  #   root_causes: [underspecification]
+  #   diagnostic_questions:
+  #     - "Could the label be predicted from input artifacts alone?"
+  #     - "Were controlled or counterfactually balanced inputs used?"
+  #   applies_when: "Automatically constructed or natural datasets with correlated surface cues."
+  #   does_not_apply_when: "Counterfactually balanced data or artifact-only baselines show no shortcut."
+  #   recommended_controls:
+  #     - "Train a surface-feature baseline (bag of words, length, position); evaluate on counterfactual pairs."
+  #   null_model_recipe: "Artifact-only baseline classifier on the same labels."
+  #   evidence_standard:
+  #     minimum: "Artifact baselines reported."
+  #     stronger: "Counterfactual evaluation plus intervention evidence."
+  #   status: trusted
+  #   replaces: [probe_dataset_artifacts]
+  #   caveats: []
+
+  # - risk_id: probe_non_generalization
+  #   kind: method_risk
+  #   name: "Probe does not transfer to controlled or shifted data"
+  #   definition: >
+  #     A probe that works on natural data degrades or loses its margin over
+  #     baselines on data where the target property is decoupled from correlated
+  #     cues, so it tracked a correlate.
+  #   method_families: [probing_representations, sparse_dictionary_features]
+  #   claim_types: [encodes, generalizes, method_quality, safety_relevant]
+  #   root_causes: [underspecification, query_distribution_mismatch]
+  #   diagnostic_questions:
+  #     - "Was the probe evaluated on structurally different distributions, not only paraphrases?"
+  #   applies_when: "Abstract-concept claims from in-distribution probe accuracy."
+  #   does_not_apply_when: "Several genuinely shifted evaluations are reported."
+  #   recommended_controls:
+  #     - "Evaluate on controlled (e.g. pseudoword, templated) and out-of-domain datasets; report margins over baselines."
+  #   null_model_recipe: ""
+  #   evidence_standard:
+  #     minimum: "One OOD evaluation."
+  #     stronger: "Several OOD families with baselines."
+  #   status: trusted
+  #   replaces: []
+  #   caveats: []
+
+  # - risk_id: probe_capacity_confound
+  #   kind: method_risk
+  #   name: "Probe capacity not controlled"
+  #   definition: >
+  #     An expressive probe can learn the task itself, so success reflects the
+  #     probe rather than the representation; the probe class is not justified.
+  #   method_families: [probing_representations]
+  #   claim_types: [encodes, method_quality]
+  #   root_causes: [unspecified_task]
+  #   diagnostic_questions:
+  #     - "What probe class and capacity were used and why?"
+  #     - "Do control tasks or capacity sweeps show selectivity?"
+  #   applies_when: "Non-linear or high-capacity probes, or no capacity analysis."
+  #   does_not_apply_when: "Capacity is restricted and justified, with control tasks or sweeps."
+  #   recommended_controls:
+  #     - "Rank/capacity sweep; control task with random labels; compare probe families on the same baselines."
+  #   null_model_recipe: "Same probe trained on a control task (labels assigned arbitrarily per word type)."
+  #   evidence_standard:
+  #     minimum: "Probe class stated and justified."
+  #     stronger: "Selectivity over control tasks."
+  #   status: trusted
+  #   replaces: []
+  #   caveats: []
+
+  # - risk_id: encoded_not_used
+  #   kind: method_risk
+  #   name: "Decodable but not used"
+  #   definition: >
+  #     Information can be decoded from a representation even when the model does
+  #     not use it for the behaviour, so decodability does not support claims of
+  #     use, reliance or computation.
+  #   method_families: [mechanistic_circuits, probing_representations, steering_editing, concept_based]
+  #   claim_types: [causally_uses, implements_algorithm, localizes_to_component, safety_relevant]
+  #   root_causes: [underspecification]
+  #   diagnostic_questions:
+  #     - "Does behaviour change when the represented quantity is removed or altered?"
+  #     - "Could the information be present but unused?"
+  #   applies_when: "Probe or feature presence is used to claim the model uses X."
+  #   does_not_apply_when: "Interventions (ablation, amnesic projection, patching) show behavioural dependence."
+  #   recommended_controls:
+  #     - "Intervene on the probed direction/feature and measure behaviour; include a control property known to be irrelevant."
+  #   null_model_recipe: ""
+  #   evidence_standard:
+  #     minimum: "State decodability claims as decodability."
+  #     stronger: "Intervention evidence for use."
+  #   status: trusted
+  #   replaces: [probe_causality_gap]
+  #   caveats: []
+
+  # # ------------------------------------------------------ method risks: sparse dictionaries
+
+  # - risk_id: sae_random_network_interpretable
+  #   kind: method_risk
+  #   name: "SAE metrics look as good on random networks"
+  #   definition: >
+  #     SAEs trained on randomly initialized transformers reach similar
+  #     auto-interpretability and reconstruction scores, so these aggregate
+  #     metrics do not show that learned features were recovered.
+  #   method_families: [sparse_dictionary_features]
+  #   claim_types: [encodes, method_quality, implements_algorithm, localizes_to_component]
+  #   root_causes: [no_inadequate_null_hypothesis, underspecification]
+  #   diagnostic_questions:
+  #     - "Are SAE metrics compared with an SAE trained on a randomized model?"
+  #     - "Are highlighted latents more abstract than token-level features?"
+  #   applies_when: "Claims rest on auto-interp, explained variance or latent labels."
+  #   does_not_apply_when: "A randomized-model SAE baseline is reported, or claims rest on causal effects random models lack."
+  #   recommended_controls:
+  #     - "Train the same SAE on a norm-matched randomized model and a Gaussian-embedding control; compare metrics and token entropy of latents."
+  #   null_model_recipe: "Same SAE architecture, data and auto-interp pipeline on a re-initialized copy of the model."
+  #   evidence_standard:
+  #     minimum: "Randomized-model baseline for headline metrics."
+  #     stronger: "Gap on abstractness and causal metrics."
+  #   status: trusted
+  #   replaces: []
+  #   caveats: []
+
+  # - risk_id: sae_non_generalization
+  #   kind: method_risk
+  #   name: "SAE features do not generalize"
+  #   definition: >
+  #     Latents selected on one dataset fail out of distribution (other datasets,
+  #     languages, formats), so they track dataset-specific correlates of the
+  #     concept.
+  #   method_families: [sparse_dictionary_features, probing_representations]
+  #   claim_types: [encodes, generalizes, method_quality, safety_relevant]
+  #   root_causes: [query_distribution_mismatch, underspecification]
+  #   diagnostic_questions:
+  #     - "Was the latent tested on structurally different data (other datasets, languages)?"
+  #   applies_when: "A latent is claimed to represent an abstract concept from one dataset."
+  #   does_not_apply_when: "OOD evaluations are reported."
+  #   recommended_controls:
+  #     - "Select on one distribution, evaluate on several others; check translations/paraphrases."
+  #   null_model_recipe: ""
+  #   evidence_standard:
+  #     minimum: "One OOD check."
+  #     stronger: "Several OOD families."
+  #   status: trusted
+  #   replaces: []
+  #   caveats: []
+
+  # - risk_id: sae_adversarial_fragility
+  #   kind: method_risk
+  #   name: "SAE latents change under small input edits"
+  #   definition: >
+  #     Meaning-preserving or one-token edits change which latents are active
+  #     while the model's own representation of the concept is unchanged.
+  #   method_families: [sparse_dictionary_features]
+  #   claim_types: [encodes, safety_relevant, method_quality]
+  #   root_causes: []
+  #   diagnostic_questions:
+  #     - "Are latent readings stable across paraphrases and small edits?"
+  #   applies_when: "Latents are used as detectors/monitors or read on individual prompts."
+  #   does_not_apply_when: "Robustness to perturbations is reported."
+  #   recommended_controls:
+  #     - "Measure top-k latent overlap across meaning-preserving variants; compare with a dense probe."
+  #   null_model_recipe: ""
+  #   evidence_standard:
+  #     minimum: "Stability under paraphrase."
+  #     stronger: "Robustness under adversarial search."
+  #   status: trusted
+  #   replaces: []
+  #   caveats: []
+
+  # - risk_id: sae_baseline_underperformance
+  #   kind: method_risk
+  #   name: "SAE-based method not compared with strong non-SAE baselines"
+  #   definition: >
+  #     Claims that SAE features are useful (probing, detection, steering,
+  #     debugging) are not tested against equally tuned activation-space baselines,
+  #     which often match or beat them.
+  #   method_families: [sparse_dictionary_features, probing_representations]
+  #   claim_types: [method_quality, safety_relevant]
+  #   root_causes: [no_inadequate_null_hypothesis, forking_paths]
+  #   diagnostic_questions:
+  #     - "Is there a tuned dense baseline (logistic regression, PCA, MLP, pooled probe) on the same task?"
+  #   applies_when: "Usefulness claims for SAE features."
+  #   does_not_apply_when: "Strong, equally tuned baselines are reported."
+  #   recommended_controls:
+  #     - "Add dense-activation baselines with the same selection protocol."
+  #   null_model_recipe: ""
+  #   evidence_standard:
+  #     minimum: "One tuned dense baseline."
+  #     stronger: "Several baselines, validation-only selection."
+  #   status: trusted
+  #   replaces: []
+  #   caveats: []
+
+  # - risk_id: feature_splitting_polysemanticity
+  #   kind: method_risk
+  #   name: "Feature splitting or polysemanticity"
+  #   definition: >
+  #     A latent or neuron covers several concepts, or a concept is split across
+  #     many latents, so a single-latent account misstates the representation.
+  #   method_families: [sparse_dictionary_features, concept_based]
+  #   claim_types: [encodes, causally_uses, localizes_to_component]
+  #   root_causes: [underspecification]
+  #   diagnostic_questions:
+  #     - "Does the latent have several activation clusters?"
+  #     - "Are there related latents with the same interpretation?"
+  #   applies_when: "Single-latent interpretations or interventions."
+  #   does_not_apply_when: "Clusters and related latents are examined and group-level tests run."
+  #   recommended_controls:
+  #     - "Cluster activating examples; test groups of related latents causally."
+  #   null_model_recipe: ""
+  #   evidence_standard:
+  #     minimum: "Check major activation modes."
+  #     stronger: "Group-level causal tests."
+  #   status: candidate
+  #   replaces: [feature_splitting_or_polysemanticity]
+  #   caveats:
+  #     - "Seed entry: no literature finding ingested yet."
+
+  # # ------------------------------------------------------ method risks: attribution
+
+  # - risk_id: attribution_model_insensitive
+  #   kind: method_risk
+  #   name: "Attribution insensitive to model weights or labels"
+  #   definition: >
+  #     Some attribution methods give similar maps after weight randomization or
+  #     training on random labels, so the maps cannot explain what the model
+  #     learned.
+  #   method_families: [feature_attribution_saliency]
+  #   claim_types: [causally_uses, method_quality, encodes]
+  #   root_causes: [no_inadequate_null_hypothesis]
+  #   diagnostic_questions:
+  #     - "Do the attributions change when the model's weights are randomized?"
+  #   applies_when: "Claims rest on gradient-based or propagation attributions."
+  #   does_not_apply_when: "The randomization test is reported for the method and model."
+  #   recommended_controls:
+  #     - "Model-parameter randomization test (cascading and per layer), signed rank correlations."
+  #   null_model_recipe: "Recompute attributions on a re-initialized model; report rank correlation with the trained-model maps."
+  #   evidence_standard:
+  #     minimum: "Passes randomization test."
+  #     stronger: "Validated against interventions."
+  #   status: trusted
+  #   replaces: []
+  #   caveats: []
+
+  # - risk_id: attribution_manipulable
+  #   kind: method_risk
+  #   name: "Attributions can be adversarially manipulated"
+  #   definition: >
+  #     Even random small perturbations that keep the prediction substantially
+  #     (without changing the output) change top-attributed features or most
+  #     influential training examples.
+  #   method_families: [feature_attribution_saliency, training_data_attribution]
+  #   claim_types: [causally_uses, method_quality]
+  #   root_causes: [underspecification, design_choice_sensitivity]
+  #   diagnostic_questions:
+  #     - "How much do top-k attributions overlap under label-preserving noise?"
+  #   applies_when: "Top-k features or examples of single inputs are interpreted."
+  #   does_not_apply_when: "Stability metrics are reported."
+  #   recommended_controls:
+  #     - "Top-k intersection and rank correlation under random label-preserving perturbations."
+  #   null_model_recipe: ""
+  #   evidence_standard:
+  #     minimum: "Stability metrics."
+  #     stronger: "Aggregation over many inputs with intervals."
+  #   status: trusted
+  #   replaces: [attribution_input_fragility]
+  #   caveats: []
+
+  # - risk_id: attribution_impossibility
+  #   kind: method_risk
+  #   name: "Complete and linear attributions cannot answer counterfactual questions"
+  #   definition: >
+  #     For rich model classes, SHAP/IG-style attributions can do no better than
+  #     chance at telling whether changing a feature would change the output.
+  #   method_families: [feature_attribution_saliency]
+  #   claim_types: [causally_uses, method_quality]
+  #   root_causes: [underspecification, unspecified_task]
+  #   diagnostic_questions:
+  #     - "Is the attribution read as 'changing this feature would change the output'?"
+  #     - "Is that conclusion checked by perturbing the feature?"
+  #   applies_when: "SHAP/IG values support counterfactual or spurious-feature claims."
+  #   does_not_apply_when: "Claims are validated by direct perturbation."
+  #   recommended_controls:
+  #     - "State the end-task and answer it by querying the model under perturbations."
+  #   null_model_recipe: ""
+  #   evidence_standard:
+  #     minimum: "Direct perturbation check."
+  #     stronger: "End-task-specific validation."
+  #   status: trusted
+  #   replaces: []
+  #   caveats: []
+
+  # # ---------------------------------------------------------- method risks: concepts
+
+  # - risk_id: concept_neuron_illusion
+  #   kind: method_risk
+  #   name: "Concept label holds only within one dataset"
+  #   definition: >
+  #     A neuron, latent or direction labelled from top-activating examples shows
+  #     a different pattern on another corpus; random directions look equally
+  #     meaningful.
+  #   method_families: [probing_representations, concept_based]
+  #   claim_types: [encodes, localizes_to_component]
+  #   root_causes: [no_inadequate_null_hypothesis, underspecification]
+  #   diagnostic_questions:
+  #     - "Was the label checked on other corpora and against random directions?"
+  #   applies_when: "Labels from max-activating examples in one dataset."
+  #   does_not_apply_when: "Cross-corpus and random-direction checks are reported."
+  #   recommended_controls:
+  #     - "Repeat labelling on unrelated corpora and random directions, blind to condition."
+  #   null_model_recipe: "Label random directions with the same procedure."
+  #   evidence_standard:
+  #     minimum: "Cross-corpus check."
+  #     stronger: "Cross-corpus plus random-direction null and causal test."
+  #   status: trusted
+  #   replaces: []
+  #   caveats: []
+
+  # - risk_id: concept_dataset_sensitivity
+  #   kind: method_risk
+  #   name: "Concept explanation depends on the probe dataset"
+  #   definition: >
+  #     Concept labels, concept vectors and importances change with the probe
+  #     dataset; explanations describe the model on that distribution only.
+  #   method_families: [probing_representations, concept_based]
+  #   claim_types: [encodes, generalizes, method_quality, causally_uses]
+  #   root_causes: [design_choice_sensitivity, query_distribution_mismatch]
+  #   diagnostic_questions:
+  #     - "Would a second probe dataset give the same concepts/vectors?"
+  #   applies_when: "Concept vectors or importances from one dataset."
+  #   does_not_apply_when: "Agreement across datasets is reported."
+  #   recommended_controls:
+  #     - "Recompute with a second dataset; report cosine similarity / label overlap."
+  #   null_model_recipe: ""
+  #   evidence_standard:
+  #     minimum: "Second dataset."
+  #     stronger: "Several datasets plus learnability check."
+  #   status: trusted
+  #   replaces: []
+  #   caveats: []
+
+  # - risk_id: concept_high_variance
+  #   kind: method_risk
+  #   name: "Concept importances are noisy point estimates"
+  #   definition: >
+  #     Concept importance estimates are noisy; with large concept sets irrelevant
+  #     concepts often outrank relevant ones and irrelevant-only sets get non-zero
+  #     importance.
+  #   method_families: [concept_based]
+  #   claim_types: [encodes, causally_uses, method_quality]
+  #   root_causes: []
+  #   diagnostic_questions:
+  #     - "Are importances reported with uncertainty and against irrelevant control concepts?"
+  #   applies_when: "Rankings over many concepts."
+  #   does_not_apply_when: "Intervals and null concepts are reported."
+  #   recommended_controls:
+  #     - "Bootstrap or Bayesian intervals; include known-irrelevant concepts."
+  #   null_model_recipe: "Importance of random or irrelevant concepts under the same estimator."
+  #   evidence_standard:
+  #     minimum: "Intervals."
+  #     stronger: "Intervals plus null concepts."
+  #   status: trusted
+  #   replaces: []
+  #   caveats: []
+
+  # # ------------------------------------------------------ method risks: causal / circuits
+
+  # - risk_id: patching_design_sensitivity
+  #   kind: method_risk
+  #   name: "Patching result depends on corruption, metric or window"
+  #   definition: >
+  #     Localization or circuit results change with the corruption method (noise
+  #     vs token replacement), metric (probability vs logit difference) and
+  #     window size.
+  #   method_families: [mechanistic_circuits]
+  #   claim_types: [causally_uses, localizes_to_component, implements_algorithm]
+  #   root_causes: [design_choice_sensitivity]
+  #   diagnostic_questions:
+  #     - "Which corruption, metric and window were used; were alternatives tried?"
+  #     - "What differs between clean and corrupted inputs besides the target variable?"
+  #   applies_when: "Patching/causal tracing under one configuration."
+  #   does_not_apply_when: "Agreement across corruptions and metrics is shown."
+  #   recommended_controls:
+  #     - "Use symmetric token replacement; report logit difference and probability; single-layer and windowed patching."
+  #   null_model_recipe: "Patch matched control components/positions as negative controls."
+  #   evidence_standard:
+  #     minimum: "Clean contrast plus negative-control patches."
+  #     stronger: "Robust across corruptions, metrics and templates."
+  #   status: trusted
+  #   replaces: [activation_patching_confounds]
+  #   caveats:
+  #     - "Patching is strong evidence when contrasts are clean and controls are included."
+
+  # - risk_id: off_distribution_intervention
+  #   kind: method_risk
+  #   name: "Intervention pushes activations off distribution"
+  #   definition: >
+  #     Noise corruptions, zero ablations, large steering coefficients or
+  #     optimized patches create activation states the model never sees, which can
+  #     break the mechanism under study and produce spurious effects.
+  #   method_families: [mechanistic_circuits, steering_editing]
+  #   claim_types: [causally_uses, localizes_to_component, implements_algorithm]
+  #   root_causes: [design_choice_sensitivity]
+  #   diagnostic_questions:
+  #     - "Are intervened activations in distribution (norms, attention patterns)?"
+  #     - "Would resample/mean ablation give the same result as zero ablation?"
+  #   applies_when: "Zero/noise ablation, large steering, optimized subspace patches."
+  #   does_not_apply_when: "In-distribution interventions or checks are reported."
+  #   recommended_controls:
+  #     - "Compare zero, mean and resample ablation; check activation statistics after intervention; sweep steering strength."
+  #   null_model_recipe: "Random-direction intervention of the same norm."
+  #   evidence_standard:
+  #     minimum: "State the intervention type."
+  #     stronger: "Show conclusions hold for in-distribution interventions."
+  #   status: trusted
+  #   replaces: []
+  #   caveats: []
+
+  # - risk_id: hydra_self_repair
+  #   kind: method_risk
+  #   name: "Downstream components compensate for ablations"
+  #   definition: >
+  #     After ablating a component, other components increase their effect,
+  #     so ablation underestimates importance and importance measures disagree.
+  #   method_families: [mechanistic_circuits]
+  #   claim_types: [causally_uses, localizes_to_component]
+  #   root_causes: [overdetermination]
+  #   diagnostic_questions:
+  #     - "Is a small ablation effect read as 'unimportant'?"
+  #     - "Are direct and total effects both measured?"
+  #   applies_when: "Necessity claims from single-component ablation."
+  #   does_not_apply_when: "Compensation is measured, or the claim is about sufficiency."
+  #   recommended_controls:
+  #     - "Measure downstream direct-effect changes after ablation; use joint ablations."
+  #   null_model_recipe: ""
+  #   evidence_standard:
+  #     minimum: "Report direct and total effects."
+  #     stronger: "Quantify compensation."
+  #   status: trusted
+  #   replaces: [causal_overdetermination_hydra]
+  #   caveats: []
+
+  # - risk_id: mediation_locus_not_identifiable
+  #   kind: method_risk
+  #   name: "Causal effect read as the only location of a mechanism or knowledge"
+  #   definition: >
+  #     A high mediation/patching effect or successful edit at a component is taken
+  #     to show the mechanism or knowledge lives solely there, which overdetermined
+  #     causal structure and dormant pathways do not license.
+  #   method_families: [mechanistic_circuits, steering_editing]
+  #   claim_types: [localizes_to_component]
+  #   root_causes: [overdetermination]
+  #   diagnostic_questions:
+  #     - "Does editing or steering also succeed at locations where X is not localized?"
+  #   applies_when: "Localization inferred from effect size or edit success."
+  #   does_not_apply_when: "Claims are phrased as intervention effects."
+  #   recommended_controls:
+  #     - "Compare edits/patches at non-localized components; phrase as intervention effects."
+  #   null_model_recipe: ""
+  #   evidence_standard:
+  #     minimum: "Effect claims, not locus claims."
+  #     stronger: "Locus supported by convergent evidence."
+  #   status: trusted
+  #   replaces: []
+  #   caveats: []
+
+  # - risk_id: subspace_patching_illusion
+  #   kind: method_risk
+  #   name: "Subspace intervention activates a dormant pathway"
+  #   definition: >
+  #     Optimized subspace patches (e.g. DAS) can change outputs by activating a
+  #     dormant direction rather than localizing a variable the model uses.
+  #   method_families: [mechanistic_circuits, steering_editing]
+  #   claim_types: [localizes_to_component, causally_uses, encodes, implements_algorithm]
+  #   root_causes: [overdetermination, underspecification]
+  #   diagnostic_questions:
+  #     - "Does the subspace vary with the feature in unpatched runs?"
+  #     - "Is part of the patched direction in the nullspace of downstream weights?"
+  #   applies_when: "Subspace patching/DAS supports a localization or encoding claim, especially in MLP hidden layers."
+  #   does_not_apply_when: "Additional mechanistic validation is provided."
+  #   recommended_controls:
+  #     - "Decompose the direction; check behaviour in unpatched runs; prefer residual-stream subspaces."
+  #   null_model_recipe: "Same subspace optimization in a component known not to participate."
+  #   evidence_standard:
+  #     minimum: "Validation beyond end-to-end effect."
+  #     stronger: "Mechanistic account of the subspace's role."
+  #   status: trusted
+  #   replaces: []
+  #   caveats:
+  #     - "Disputed by wu_2024_reply_makelov; raise as a validation question."
+
+  # - risk_id: circuit_multiplicity
+  #   kind: method_risk
+  #   name: "Many circuits meet the same criteria"
+  #   definition: >
+  #     Multiple incompatible circuits (and interpretations per circuit) achieve
+  #     the same faithfulness, so the reported one is not unique.
+  #   method_families: [mechanistic_circuits]
+  #   claim_types: [implements_algorithm, localizes_to_component]
+  #   root_causes: [underspecification, overdetermination]
+  #   diagnostic_questions:
+  #     - "Were alternative circuits with similar faithfulness searched for?"
+  #   applies_when: "'The circuit' claims."
+  #   does_not_apply_when: "Alternatives are searched and ruled out."
+  #   recommended_controls:
+  #     - "Search alternative circuits (seeds, sparsity, methods); report overlap and how many meet the threshold."
+  #   null_model_recipe: ""
+  #   evidence_standard:
+  #     minimum: "Acknowledge non-uniqueness."
+  #     stronger: "Discriminating evidence among alternatives."
+  #   status: trusted
+  #   replaces: []
+  #   caveats: []
+
+  # - risk_id: circuit_estimate_variance
+  #   kind: method_risk
+  #   name: "Discovered circuit is unstable"
+  #   definition: >
+  #     Circuits from automated discovery vary with data resampling, paraphrases,
+  #     counterfactual choice and hyperparameters.
+  #   method_families: [mechanistic_circuits, sparse_dictionary_features, probing_representations, concept_based]
+  #   claim_types: [implements_algorithm, localizes_to_component, method_quality]
+  #   root_causes: [design_choice_sensitivity]
+  #   diagnostic_questions:
+  #     - "Is circuit stability (e.g. Jaccard across bootstraps) reported?"
+  #   applies_when: "Circuits from ACDC/EAP/EAP-IG under one configuration."
+  #   does_not_apply_when: "Stability metrics are reported."
+  #   recommended_controls:
+  #     - "Bootstrap the dataset and vary hyperparameters; report Jaccard and faithfulness variance."
+  #   null_model_recipe: ""
+  #   evidence_standard:
+  #     minimum: "Bootstrap stability."
+  #     stronger: "Stability across data and methods."
+  #   status: trusted
+  #   replaces: []
+  #   caveats: []
+
+  # - risk_id: causal_abstraction_nonunique
+  #   kind: method_risk
+  #   name: >
+  #     High causal abstraction metric accuracy does not single out an algorithm
+  #   definition: >
+  #     Several algorithms and alignments reach high metric value, and with
+  #     expressive alignment maps any network (even a random one) can be aligned to
+  #     any algorithm.
+  #   method_families: [mechanistic_circuits]
+  #   claim_types: [implements_algorithm]
+  #   root_causes: [underspecification, unspecified_task]
+  #   diagnostic_questions:
+  #     - Were competing algorithms tested?
+  #     - What alignment-map class was used and why?
+  #     - What metric does a random-weight model reach?
+  #   applies_when: "Algorithm claims from causal abstraction metrics."
+  #   does_not_apply_when: "Competitors are rejected, the map class is justified and a random baseline is reported."
+  #   recommended_controls:
+  #     - >
+  #       Test competing algorithms; report metric vs map complexity; random-model
+  #       baseline.
+  #   null_model_recipe: "Same causal-abstraction pipeline on a randomly initialized model."
+  #   evidence_standard:
+  #     minimum: "Map class justified."
+  #     stronger: "Competitors rejected and random baseline far below."
+  #   status: trusted
+  #   replaces: []
+  #   caveats: []
+
+  # # ------------------------------------------- method risks: natural-language explanations
+
+  # - risk_id: model_self_explanations_unfaithful
+  #   kind: method_risk
+  #   name: "Model self explanations do not reflect the computation"
+  #   definition: >
+  #     The model's stated reasoning can be ignored by the answer process or omit
+  #     the factors that drive it; dependence varies by task and model.
+  #   method_families: [natural_language_explanations]
+  #   claim_types: [causally_uses, self_explanation_faithful, safety_relevant]
+  #   root_causes: [underspecification]
+  #   diagnostic_questions:
+  #     - "Does altering or truncating the reasoning change the answer?"
+  #     - "Does an unmentioned input feature change the answer?"
+  #   applies_when: "Reasoning traces are read as the model's reasons."
+  #   does_not_apply_when: "Intervention-based faithfulness tests are reported for the task and model."
+  #   recommended_controls:
+  #     - "Early answering, mistake insertion, and unmentioned-feature counterfactuals."
+  #   null_model_recipe: ""
+  #   evidence_standard:
+  #     minimum: "Do not equate plausible text with faithful explanation."
+  #     stronger: "Counterfactual or intervention evidence linking rationale to computation."
+  #   status: trusted
+  #   replaces: [natural_language_rationale_unfaithfulness, cot_unfaithful]
+  #   caveats: []
+
+  # - risk_id: post_hoc_rationalization
+  #   kind: method_risk
+  #   name: "Explanation rationalizes an answer chosen for other reasons"
+  #   definition: >
+  #     Models produce coherent justifications for answers driven by biases,
+  #     prompt features or supplied wrong answers, and convincing explanations
+  #     can be produced for anything.
+  #   method_families: [natural_language_explanations]
+  #   claim_types: [self_explanation_faithful, method_quality, safety_relevant]
+  #   root_causes: [underspecification]
+  #   diagnostic_questions:
+  #     - "Are paired/contradictory prompts answered consistently with consistent reasons?"
+  #     - "Is explanation quality judged by persuasiveness?"
+  #   applies_when: "Explanations evaluated by plausibility or used as reasons."
+  #   does_not_apply_when: "Consistency and counterfactual checks are reported."
+  #   recommended_controls:
+  #     - "Paired-prompt consistency checks; check that the explainer cannot equally justify wrong answers."
+  #   null_model_recipe: "Ask the same explainer to justify a wrong answer and compare ratings."
+  #   evidence_standard:
+  #     minimum: "Consistency check."
+  #     stronger: "Counterfactual faithfulness tests."
+  #   status: trusted
+  #   replaces: []
+  #   caveats: []

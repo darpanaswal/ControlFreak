@@ -1,0 +1,59 @@
+source_id: mcgrath_2023
+title: "The Hydra Effect: Emergent Self-repair in Language Model Computations"
+authors: [Thomas McGrath, Matthew Rahtz, János Kramár, Vladimir Mikulik, Shane Legg]
+year: 2023
+venue: "arXiv 2307.15771 (Google DeepMind)"
+url: "https://arxiv.org/abs/2307.15771"
+evidence_kind: empirical
+summary: >
+  Compares unembedding-based (direct effect / logit lens) and resample-ablation
+  (total effect) importance for every layer of Chinchilla 7B on Counterfact
+  factual recall. The two measures barely correlate because, when an attention
+  layer is ablated, downstream attention layers increase their effect (the
+  Hydra effect) and late 'erasure' MLPs reduce their negative effect; at middle
+  layers these responses restore about 70% of the lost logit. The effect occurs
+  without dropout.
+findings:
+  - finding_id: mcgrath_2023.F1
+    method_families: [component_attribution]
+    evidence_kind: empirical
+    setting: "Chinchilla 7B (no dropout), 1,209 Counterfact prompts, resample ablation of each attention/MLP layer at the final position"
+    finding: >
+      Ablation-based (total) and unembedding-based (direct) importance disagree
+      at most layers; downstream layers compensate for ablations, restoring
+      roughly 70% of the logit reduction at middle layers; at layer 23, 92% of
+      the variance in downstream direct-effect changes is explained by the
+      compensatory response.
+    implication: >
+      A small ablation effect does not show a component is unimportant, and the
+      total effect of a component underestimates its role in the intact
+      network; redundant pathways make necessity tests misleading.
+    maps_to: [alternative]
+    control: >
+      Measure both direct and total effects, track downstream compensation after
+      ablation, and use joint or path-specific ablations when backup components
+      are suspected.
+    applies_when: "A claim that a component is (or is not) responsible rests on single-component ablation or on total-effect patching."
+    does_not_apply_when: "Compensation is measured, or the claim is only about sufficiency under a specific intervention."
+    caveats:
+      - "Single model and task family; earlier 'backup heads' in GPT-2 IOI (Wang et al. 2022) suggest generality."
+    anchor: "Secs. 2.5, 4.2, Figs. 2, 7-8; Sec. 6"
+  - finding_id: mcgrath_2023.F2
+    method_families: [lenses, component_attribution]
+    evidence_kind: empirical
+    setting: "Late MLP layers' unembedding effects before and after attention ablations"
+    finding: >
+      Late MLP layers act as erasure: they downregulate the maximum-likelihood
+      token, and this negative effect shrinks when upstream attention is
+      ablated, so layer outputs read through the logit lens are partly undone
+      downstream.
+    implication: >
+      Interpreting a layer by its direct (logit-lens) effect alone, or labelling
+      MLP neurons by input semantics, ignores mediating components that cancel
+      or replace that effect.
+    maps_to: [measurement]
+    control: "Report indirect effects via later layers alongside logit-lens / direct-effect readings."
+    applies_when: "A layer or neuron is interpreted from its direct effect on the logits."
+    does_not_apply_when: ""
+    caveats: []
+    anchor: "Sec. 2.5.2, Sec. 6 'Implications for interpretability research'"

@@ -1,0 +1,52 @@
+source_id: meloux_2025_variance
+title: "Mechanistic Interpretability as Statistical Estimation: A Variance Analysis"
+authors: [Maxime Méloux, François Portet, Maxime Peyrard]
+year: 2026
+venue: "ICML 2026 (arXiv 2510.00845)"
+url: "https://arxiv.org/abs/2510.00845"
+evidence_kind: empirical
+summary: >
+  Treats circuit discovery as statistical estimation on top of causal
+  mediation analysis (CMA). Exact single-input CMA scores already vary widely
+  across inputs from the same distribution; fast approximations (EAP, EAP-IG
+  variants) add estimation noise; aggregation and pruning heuristics amplify
+  it. Bootstrap resampling, distribution shift, paraphrasing, the choice of
+  counterfactual and hyperparameters all yield structurally different circuits
+  (low pairwise Jaccard overlap) on IOI, subject-verb agreement and
+  greater-than in GPT-2 small and other models. Recommends bootstrap
+  resampling and routine reporting of stability metrics.
+findings:
+  - finding_id: meloux_2025_variance.F1
+    method_families: [component_attribution]
+    evidence_kind: empirical
+    setting: "Exact CMA (natural indirect effect) per input on IOI, SVA, Greater-Than; GPT-2 small and others"
+    finding: >
+      Single-input causal importance scores of the same component vary widely
+      across inputs from the same task distribution, so a component's effect is
+      a random variable rather than a fixed property.
+    implication: >
+      Population-level CMA claims are estimates with sampling variance that must
+      be quantified.
+    maps_to: [chance]
+    control: "Bootstrap the dataset used to compute importance scores and report the distribution of scores and of the selected circuit."
+    applies_when: "Component importance or a circuit is reported from one dataset sample without intervals."
+    does_not_apply_when: "Bootstrap or other uncertainty estimates are reported."
+    caveats: []
+    anchor: "Sec. 3.1-3.2; results section on CMA variance"
+  - finding_id: meloux_2025_variance.F2
+    method_families: [circuits]
+    evidence_kind: empirical
+    setting: "EAP, EAP-IG (inputs), EAP-IG (activations), clean-corrupted estimators; varying resampling, aggregation, intervention, estimation and pruning parameters"
+    finding: >
+      Approximate estimators add noise on top of CMA variance, and small changes
+      in data (bootstrap, paraphrase, distribution shift, counterfactual choice)
+      or hyperparameters produce very different circuits for the same task; no
+      method consistently yields low-variability circuits.
+    implication: "A single reported circuit can be an artifact of one configuration; claims need stability evidence across reasonable pipeline choices."
+    maps_to: [artifact]
+    control: "Report pairwise Jaccard overlap and faithfulness variance of circuits across bootstrap samples and across plausible hyperparameters/counterfactuals."
+    applies_when: "A circuit is found with an automated method (ACDC, EAP, EAP-IG) under one configuration."
+    does_not_apply_when: ""
+    caveats:
+      - "Authors overlap with dead_salmons_2026; treat as related, not independent, evidence for that framing."
+    anchor: "Fig. 1; Secs. 3.3-3.4; results sections"

@@ -1,0 +1,61 @@
+source_id: adebayo_2018
+title: "Sanity Checks for Saliency Maps"
+authors: [Julius Adebayo, Justin Gilmer, Michael Muelly, Ian Goodfellow, Moritz Hardt, Been Kim]
+year: 2018
+venue: "NeurIPS 2018"
+url: "https://arxiv.org/abs/1810.03292"
+evidence_kind: empirical
+summary: >
+  Proposes two randomization tests for explanation methods (model-parameter
+  randomization and data/label randomization) and shows that several popular
+  saliency methods (Guided Backprop, Guided GradCAM, and to a visual degree
+  gradient x input and Integrated Gradients) produce maps that barely change
+  when the model's weights are re-initialized or when it is trained on random
+  labels. Visual inspection does not reveal this.
+findings:
+  - finding_id: adebayo_2018.F1
+    method_families: [input_attribution]
+    evidence_kind: empirical
+    setting: "Inception v3 (ImageNet), CNN (Fashion-MNIST), MLP (MNIST); cascading and independent layer re-initialization"
+    finding: >
+      Guided Backprop and Guided GradCAM maps are invariant to the weights of
+      higher layers: maps from a network whose top layers are re-initialized
+      remain visually and quantitatively similar to those of the trained model.
+      Gradients and GradCAM change as expected.
+    implication: >
+      An attribution map that survives weight randomization cannot be evidence
+      about what the trained model learned.
+    maps_to: [untrained, measurement]
+    control: >
+      1. Model-parameter randomization test: recompute attributions on the same
+      architecture with re-initialized weights (fully and layer by layer) and
+      report rank correlation with and without absolute values. 2. Compare against
+      model-free baselines (e.g. the input itself, an edge detector, or input x
+      random gradient) and report signed rank correlations, not only visual
+      examples.
+    applies_when: "A claim rests on input-attribution or saliency maps from a gradient-based method."
+    does_not_apply_when: "The paper already reports the randomization test for the exact method and model used."
+    caveats:
+      - "Vision models only; the test transfers to token attribution in language models but the specific failing methods may differ."
+    anchor: "Sec. 3, Figs. 2-5"
+  - finding_id: adebayo_2018.F3
+    method_families: [input_attribution]
+    evidence_kind: empirical
+    setting: "Comparison of saliency maps with an untrained edge detector; sign-agnostic vs signed similarity metrics"
+    finding: >
+      An edge detector, which uses no model or data, produces maps strikingly
+      similar to several saliency methods. Absolute-value visualizations hide
+      that randomization flips the sign of the attribution; methods approximating
+      gradient x input are dominated by the input itself.
+    implication: >
+      Visual plausibility and absolute-value similarity are not evidence that a
+      map reflects the model; human observers risk confirmation bias.
+    maps_to: [measurement]
+    control: >
+      Compare against model-free baselines (e.g. the input itself, an edge
+      detector, or input x random gradient) and report signed rank correlations,
+      not only visual examples.
+    applies_when: "Evidence for an attribution claim is mainly visual or uses absolute-valued maps."
+    does_not_apply_when: "Attribution claims are validated by interventions (e.g. deletion/insertion tests with controls)."
+    caveats: []
+    anchor: "Sec. 3.1 'danger of visual assessment', Sec. 5.2-5.4, Fig. 1"

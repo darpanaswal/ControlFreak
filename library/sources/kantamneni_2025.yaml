@@ -1,0 +1,90 @@
+source_id: kantamneni_2025
+title: "Are Sparse Autoencoders Useful? A Case Study in Sparse Probing"
+authors: [Subhash Kantamneni, Joshua Engels, Senthooran Rajamanoharan, Max Tegmark, Neel Nanda]
+year: 2025
+venue: "ICML 2025"
+url: "https://arxiv.org/abs/2502.16681"
+evidence_kind: empirical
+summary: >
+  Tests whether SAE-latent probes beat standard probing baselines (logistic
+  regression, PCA, KNN, XGBoost, MLP) on 113 binary datasets using Gemma-2-9B
+  (replicated on Llama-3.1-8B), under data scarcity, class imbalance, label
+  noise and covariate shift. Adding SAE probes to a practitioner's toolkit
+  (selected by validation AUC) never improves test AUC on average, and SAE
+  probes generalize worse under shift. Interpretability wins attributed to SAEs
+  (spurious-feature and label-error discovery) are reproducible with
+  baselines, and a reported SAE advantage disappears with a fair pooled
+  baseline.
+findings:
+  - finding_id: kantamneni_2025.F1
+    method_families: [sparse_dictionaries, probing]
+    evidence_kind: empirical
+    setting: "113 datasets, Gemma-2-9B layer 20 (Gemma Scope JumpReLU SAEs), Llama-3.1-8B replication; 'quiver of arrows' selection by validation AUC"
+    finding: >
+      In standard conditions adding SAE probes slightly lowers mean test AUC
+      (-0.003 +/- 0.002); across data scarcity, class imbalance and label noise
+      SAE probes show no average improvement; under covariate shift baseline
+      logistic regression generalizes better than SAE probes.
+    implication: >
+      Claims that SAE features are a better basis for detecting concepts need a
+      head-to-head comparison against strong non-SAE baselines on the same task.
+    maps_to: [selection]
+    control: >
+      Compare against tuned activation-space baselines (logistic regression,
+      PCA, MLP, pooled probes) with method choice made on validation data only.
+    applies_when: "A paper claims SAE features are useful for a downstream task (detection, steering, debugging) without strong baselines."
+    does_not_apply_when: "Strong, equally tuned non-SAE baselines are reported."
+    caveats:
+      - "Probing is one downstream task; the authors do not rule out SAE utility elsewhere."
+    anchor: "Secs. 3.1-3.3, Figs. 4, 6, 7"
+  - finding_id: kantamneni_2025.F2
+    method_families: [sparse_dictionaries]
+    evidence_kind: empirical
+    setting: "Comparison to Bricken et al. (2024a) multi-token SAE probes; max-pooled SAE vs max-pooled dense baseline vs attention-pooled baseline"
+    finding: >
+      Max-pooled SAE probes beat last-token baselines on 19.6% of datasets, but
+      the comparison baseline was weak (max-pooling dense dimensions); with an
+      attention-pooled baseline and fair selection the SAE win rate falls to
+      8.7%; against matched last-token probes it is 2.2%.
+    implication: "Reported advantages of an interpretability method can be an artifact of a mismatched or weak baseline."
+    maps_to: [selection]
+    control: "Give the baseline the same design freedoms (pooling, hyperparameter search, selection rule) as the proposed method."
+    applies_when: "A new method is shown to beat a baseline that was not given comparable design choices."
+    does_not_apply_when: ""
+    caveats: []
+    anchor: "Sec. 5, Fig. 11, Table 9"
+  - finding_id: kantamneni_2025.F3
+    method_families: [sparse_dictionaries, unit_labelling]
+    evidence_kind: empirical
+    setting: "Top latents per dataset with GPT-4o / Claude autointerp descriptions; translation and other covariate shifts"
+    finding: >
+      Some high-AUC latents are spurious (a 'numbers' latent classifies Obama-era
+      headlines; a punctuation latent separates AI from human text because AI
+      text ends with a period); autointerp labels can be wrong (an Italy latent
+      labelled 'names of researchers'); a 'living room' latent with in-domain
+      AUC 0.99 does not fire on the French phrase (OOD AUC 0.64).
+    implication: >
+      A latent's label and in-distribution score do not establish what concept
+      it tracks or that it generalizes; dataset artifacts are found just as
+      well with baselines.
+    maps_to: [scope, measurement]
+    control: "Check selected latents on shifted inputs (translation, paraphrase) and verify autointerp labels against activations on held-out text."
+    applies_when: "Claims rely on autointerp labels of top latents or on latents chosen for in-distribution accuracy."
+    does_not_apply_when: ""
+    caveats: []
+    anchor: "Secs. 4.1-4.3, Figs. 8-10"
+  - finding_id: kantamneni_2025.F4
+    method_families: [sparse_dictionaries, probing]
+    evidence_kind: argued
+    setting: "Evaluation protocol design"
+    finding: >
+      Choosing the best of many SAEs or configurations by test AUC would have
+      made SAEs look better than baselines; the quiver-of-arrows protocol picks
+      methods on validation data to avoid accessing the test set.
+    implication: "Selecting models, layers, SAEs or features on the evaluation data inflates reported performance."
+    maps_to: [selection]
+    control: "Make every selection (layer, SAE width/L0, k, method) on validation data and report test results once."
+    applies_when: "Many configurations are tried and the best is reported."
+    does_not_apply_when: ""
+    caveats: []
+    anchor: "Sec. 2.4"

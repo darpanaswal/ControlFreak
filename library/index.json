@@ -1,0 +1,1945 @@
+{
+  "always_checked": [
+    "artifact",
+    "chance",
+    "ill_posed",
+    "measurement",
+    "scope",
+    "selection"
+  ],
+  "counts": {
+    "findings": 67,
+    "risks": 10,
+    "sources": 27
+  },
+  "findings": {
+    "adebayo_2018.F1": {
+      "evidence_kind": "empirical",
+      "maps_to": [
+        "untrained",
+        "measurement"
+      ],
+      "method_families": [
+        "input_attribution"
+      ],
+      "source_id": "adebayo_2018"
+    },
+    "adebayo_2018.F3": {
+      "evidence_kind": "empirical",
+      "maps_to": [
+        "measurement"
+      ],
+      "method_families": [
+        "input_attribution"
+      ],
+      "source_id": "adebayo_2018"
+    },
+    "ajwani_2024.F1": {
+      "evidence_kind": "empirical",
+      "maps_to": [
+        "measurement"
+      ],
+      "method_families": [
+        "self_explanations"
+      ],
+      "source_id": "ajwani_2024"
+    },
+    "arcuschin_2025.F1": {
+      "evidence_kind": "empirical",
+      "maps_to": [
+        "alternative"
+      ],
+      "method_families": [
+        "self_explanations"
+      ],
+      "source_id": "arcuschin_2025"
+    },
+    "bilodeau_2024.F1": {
+      "evidence_kind": "theoretical",
+      "maps_to": [
+        "alternative"
+      ],
+      "method_families": [
+        "input_attribution"
+      ],
+      "source_id": "bilodeau_2024"
+    },
+    "bilodeau_2024.F2": {
+      "evidence_kind": "empirical",
+      "maps_to": [
+        "artifact"
+      ],
+      "method_families": [
+        "input_attribution"
+      ],
+      "source_id": "bilodeau_2024"
+    },
+    "bilodeau_2024.F3": {
+      "evidence_kind": "theoretical",
+      "maps_to": [
+        "ill_posed"
+      ],
+      "method_families": [
+        "input_attribution"
+      ],
+      "source_id": "bilodeau_2024"
+    },
+    "bolukbasi_2021.F1": {
+      "evidence_kind": "empirical",
+      "maps_to": [
+        "measurement",
+        "scope"
+      ],
+      "method_families": [
+        "unit_labelling"
+      ],
+      "source_id": "bolukbasi_2021"
+    },
+    "bolukbasi_2021.F2": {
+      "evidence_kind": "empirical",
+      "maps_to": [
+        "scope"
+      ],
+      "method_families": [
+        "unit_labelling"
+      ],
+      "source_id": "bolukbasi_2021"
+    },
+    "conneau_2018.F1": {
+      "evidence_kind": "empirical",
+      "maps_to": [
+        "untrained"
+      ],
+      "method_families": [
+        "probing"
+      ],
+      "source_id": "conneau_2018"
+    },
+    "conneau_2018.F2": {
+      "evidence_kind": "empirical",
+      "maps_to": [
+        "confound"
+      ],
+      "method_families": [
+        "probing"
+      ],
+      "source_id": "conneau_2018"
+    },
+    "dead_salmons_2026.F1": {
+      "evidence_kind": "empirical",
+      "maps_to": [
+        "untrained"
+      ],
+      "method_families": [
+        "probing",
+        "sparse_dictionaries"
+      ],
+      "source_id": "dead_salmons_2026"
+    },
+    "dead_salmons_2026.F2": {
+      "evidence_kind": "argued",
+      "maps_to": [
+        "alternative"
+      ],
+      "method_families": [
+        "any"
+      ],
+      "source_id": "dead_salmons_2026"
+    },
+    "dead_salmons_2026.F3": {
+      "evidence_kind": "argued",
+      "maps_to": [
+        "alternative"
+      ],
+      "method_families": [
+        "component_attribution",
+        "circuits"
+      ],
+      "source_id": "dead_salmons_2026"
+    },
+    "dead_salmons_2026.F4": {
+      "evidence_kind": "argued",
+      "maps_to": [
+        "artifact",
+        "scope",
+        "selection"
+      ],
+      "method_families": [
+        "any"
+      ],
+      "source_id": "dead_salmons_2026"
+    },
+    "dead_salmons_2026.F5": {
+      "evidence_kind": "argued",
+      "maps_to": [
+        "chance"
+      ],
+      "method_families": [
+        "any"
+      ],
+      "source_id": "dead_salmons_2026"
+    },
+    "dead_salmons_2026.F6": {
+      "evidence_kind": "argued",
+      "maps_to": [
+        "ill_posed"
+      ],
+      "method_families": [
+        "any"
+      ],
+      "source_id": "dead_salmons_2026"
+    },
+    "dead_salmons_2026.F7": {
+      "evidence_kind": "argued",
+      "maps_to": [
+        "untrained",
+        "chance"
+      ],
+      "method_families": [
+        "any"
+      ],
+      "source_id": "dead_salmons_2026"
+    },
+    "dead_salmons_2026.F8": {
+      "evidence_kind": "argued",
+      "maps_to": [
+        "selection",
+        "chance"
+      ],
+      "method_families": [
+        "any"
+      ],
+      "source_id": "dead_salmons_2026"
+    },
+    "dombrowski_2019.F1": {
+      "evidence_kind": "empirical",
+      "maps_to": [
+        "artifact"
+      ],
+      "method_families": [
+        "input_attribution"
+      ],
+      "source_id": "dombrowski_2019"
+    },
+    "dombrowski_2019.F2": {
+      "evidence_kind": "theoretical",
+      "maps_to": [
+        "artifact"
+      ],
+      "method_families": [
+        "input_attribution"
+      ],
+      "source_id": "dombrowski_2019"
+    },
+    "ghorbani_2019.F1": {
+      "evidence_kind": "empirical",
+      "maps_to": [
+        "artifact"
+      ],
+      "method_families": [
+        "input_attribution"
+      ],
+      "source_id": "ghorbani_2019"
+    },
+    "ghorbani_2019.F2": {
+      "evidence_kind": "empirical",
+      "maps_to": [
+        "artifact"
+      ],
+      "method_families": [
+        "training_data_attribution"
+      ],
+      "source_id": "ghorbani_2019"
+    },
+    "hase_2023.F1": {
+      "evidence_kind": "empirical",
+      "maps_to": [
+        "measurement",
+        "alternative"
+      ],
+      "method_families": [
+        "component_attribution"
+      ],
+      "source_id": "hase_2023"
+    },
+    "hase_2023.F2": {
+      "evidence_kind": "empirical",
+      "maps_to": [
+        "alternative"
+      ],
+      "method_families": [
+        "component_attribution"
+      ],
+      "source_id": "hase_2023"
+    },
+    "hase_2023.F3": {
+      "evidence_kind": "empirical",
+      "maps_to": [
+        "ill_posed",
+        "measurement"
+      ],
+      "method_families": [
+        "component_attribution"
+      ],
+      "source_id": "hase_2023"
+    },
+    "hase_2023.F4": {
+      "evidence_kind": "empirical",
+      "maps_to": [
+        "artifact"
+      ],
+      "method_families": [
+        "component_attribution"
+      ],
+      "source_id": "hase_2023"
+    },
+    "heap_2025.F1": {
+      "evidence_kind": "empirical",
+      "maps_to": [
+        "untrained"
+      ],
+      "method_families": [
+        "sparse_dictionaries",
+        "unit_labelling"
+      ],
+      "source_id": "heap_2025"
+    },
+    "heap_2025.F2": {
+      "evidence_kind": "empirical",
+      "maps_to": [
+        "untrained"
+      ],
+      "method_families": [
+        "sparse_dictionaries",
+        "unit_labelling"
+      ],
+      "source_id": "heap_2025"
+    },
+    "heap_2025.F3": {
+      "evidence_kind": "mixed",
+      "maps_to": [
+        "untrained"
+      ],
+      "method_families": [
+        "sparse_dictionaries"
+      ],
+      "source_id": "heap_2025"
+    },
+    "heindrich_2025.F1": {
+      "evidence_kind": "empirical",
+      "maps_to": [
+        "scope"
+      ],
+      "method_families": [
+        "sparse_dictionaries",
+        "probing"
+      ],
+      "source_id": "heindrich_2025"
+    },
+    "heindrich_2025.F2": {
+      "evidence_kind": "empirical",
+      "maps_to": [
+        "selection"
+      ],
+      "method_families": [
+        "sparse_dictionaries"
+      ],
+      "source_id": "heindrich_2025"
+    },
+    "hewitt_manning_2019.F1": {
+      "evidence_kind": "empirical",
+      "maps_to": [
+        "untrained"
+      ],
+      "method_families": [
+        "probing"
+      ],
+      "source_id": "hewitt_manning_2019"
+    },
+    "hewitt_manning_2019.F2": {
+      "evidence_kind": "argued",
+      "maps_to": [
+        "artifact",
+        "ill_posed"
+      ],
+      "method_families": [
+        "probing"
+      ],
+      "source_id": "hewitt_manning_2019"
+    },
+    "kantamneni_2025.F1": {
+      "evidence_kind": "empirical",
+      "maps_to": [
+        "selection"
+      ],
+      "method_families": [
+        "sparse_dictionaries",
+        "probing"
+      ],
+      "source_id": "kantamneni_2025"
+    },
+    "kantamneni_2025.F2": {
+      "evidence_kind": "empirical",
+      "maps_to": [
+        "selection"
+      ],
+      "method_families": [
+        "sparse_dictionaries"
+      ],
+      "source_id": "kantamneni_2025"
+    },
+    "kantamneni_2025.F3": {
+      "evidence_kind": "empirical",
+      "maps_to": [
+        "scope",
+        "measurement"
+      ],
+      "method_families": [
+        "sparse_dictionaries",
+        "unit_labelling"
+      ],
+      "source_id": "kantamneni_2025"
+    },
+    "kantamneni_2025.F4": {
+      "evidence_kind": "argued",
+      "maps_to": [
+        "selection"
+      ],
+      "method_families": [
+        "sparse_dictionaries",
+        "probing"
+      ],
+      "source_id": "kantamneni_2025"
+    },
+    "lanham_2023.F1": {
+      "evidence_kind": "empirical",
+      "maps_to": [
+        "unused"
+      ],
+      "method_families": [
+        "self_explanations"
+      ],
+      "source_id": "lanham_2023"
+    },
+    "lanham_2023.F2": {
+      "evidence_kind": "empirical",
+      "maps_to": [
+        "scope"
+      ],
+      "method_families": [
+        "self_explanations"
+      ],
+      "source_id": "lanham_2023"
+    },
+    "li_2025.F1": {
+      "evidence_kind": "empirical",
+      "maps_to": [
+        "artifact"
+      ],
+      "method_families": [
+        "sparse_dictionaries"
+      ],
+      "source_id": "li_2025"
+    },
+    "li_2025.F2": {
+      "evidence_kind": "empirical",
+      "maps_to": [
+        "artifact"
+      ],
+      "method_families": [
+        "sparse_dictionaries"
+      ],
+      "source_id": "li_2025"
+    },
+    "makelov_2023.F1": {
+      "evidence_kind": "mixed",
+      "maps_to": [
+        "artifact",
+        "unused"
+      ],
+      "method_families": [
+        "causal_abstraction"
+      ],
+      "source_id": "makelov_2023"
+    },
+    "makelov_2023.F2": {
+      "evidence_kind": "mixed",
+      "maps_to": [
+        "alternative"
+      ],
+      "method_families": [
+        "component_attribution"
+      ],
+      "source_id": "makelov_2023"
+    },
+    "maudslay_cotterell_2021.F1": {
+      "evidence_kind": "empirical",
+      "maps_to": [
+        "confound"
+      ],
+      "method_families": [
+        "probing"
+      ],
+      "source_id": "maudslay_cotterell_2021"
+    },
+    "maudslay_cotterell_2021.F2": {
+      "evidence_kind": "empirical",
+      "maps_to": [
+        "measurement"
+      ],
+      "method_families": [
+        "probing"
+      ],
+      "source_id": "maudslay_cotterell_2021"
+    },
+    "mcgrath_2023.F1": {
+      "evidence_kind": "empirical",
+      "maps_to": [
+        "alternative"
+      ],
+      "method_families": [
+        "component_attribution"
+      ],
+      "source_id": "mcgrath_2023"
+    },
+    "mcgrath_2023.F2": {
+      "evidence_kind": "empirical",
+      "maps_to": [
+        "measurement"
+      ],
+      "method_families": [
+        "lenses",
+        "component_attribution"
+      ],
+      "source_id": "mcgrath_2023"
+    },
+    "meloux_2025_identifiable.F1": {
+      "evidence_kind": "empirical",
+      "maps_to": [
+        "alternative"
+      ],
+      "method_families": [
+        "circuits"
+      ],
+      "source_id": "meloux_2025_identifiable"
+    },
+    "meloux_2025_identifiable.F2": {
+      "evidence_kind": "empirical",
+      "maps_to": [
+        "alternative"
+      ],
+      "method_families": [
+        "causal_abstraction"
+      ],
+      "source_id": "meloux_2025_identifiable"
+    },
+    "meloux_2025_variance.F1": {
+      "evidence_kind": "empirical",
+      "maps_to": [
+        "chance"
+      ],
+      "method_families": [
+        "component_attribution"
+      ],
+      "source_id": "meloux_2025_variance"
+    },
+    "meloux_2025_variance.F2": {
+      "evidence_kind": "empirical",
+      "maps_to": [
+        "artifact"
+      ],
+      "method_families": [
+        "circuits"
+      ],
+      "source_id": "meloux_2025_variance"
+    },
+    "piratla_2024.F1": {
+      "evidence_kind": "theoretical",
+      "maps_to": [
+        "chance"
+      ],
+      "method_families": [
+        "component_attribution"
+      ],
+      "source_id": "piratla_2024"
+    },
+    "piratla_2024.F2": {
+      "evidence_kind": "empirical",
+      "maps_to": [
+        "artifact"
+      ],
+      "method_families": [
+        "component_attribution"
+      ],
+      "source_id": "piratla_2024"
+    },
+    "ramaswamy_2023.F1": {
+      "evidence_kind": "empirical",
+      "maps_to": [
+        "scope"
+      ],
+      "method_families": [
+        "component_attribution",
+        "unit_labelling"
+      ],
+      "source_id": "ramaswamy_2023"
+    },
+    "ramaswamy_2023.F2": {
+      "evidence_kind": "empirical",
+      "maps_to": [
+        "unused"
+      ],
+      "method_families": [
+        "component_attribution",
+        "unit_labelling"
+      ],
+      "source_id": "ramaswamy_2023"
+    },
+    "ramaswamy_2023.F3": {
+      "evidence_kind": "empirical",
+      "maps_to": [
+        "measurement"
+      ],
+      "method_families": [
+        "component_attribution",
+        "unit_labelling"
+      ],
+      "source_id": "ramaswamy_2023"
+    },
+    "ravichander_2021.F1": {
+      "evidence_kind": "empirical",
+      "maps_to": [
+        "unused"
+      ],
+      "method_families": [
+        "probing"
+      ],
+      "source_id": "ravichander_2021"
+    },
+    "ravichander_2021.F2": {
+      "evidence_kind": "empirical",
+      "maps_to": [
+        "untrained"
+      ],
+      "method_families": [
+        "probing"
+      ],
+      "source_id": "ravichander_2021"
+    },
+    "ravichander_2021.F3": {
+      "evidence_kind": "empirical",
+      "maps_to": [
+        "measurement"
+      ],
+      "method_families": [
+        "probing"
+      ],
+      "source_id": "ravichander_2021"
+    },
+    "sutter_2025.F1": {
+      "evidence_kind": "theoretical",
+      "maps_to": [
+        "ill_posed",
+        "artifact",
+        "untrained"
+      ],
+      "method_families": [
+        "causal_abstraction"
+      ],
+      "source_id": "sutter_2025"
+    },
+    "sutter_2025.F2": {
+      "evidence_kind": "empirical",
+      "maps_to": [
+        "untrained"
+      ],
+      "method_families": [
+        "causal_abstraction"
+      ],
+      "source_id": "sutter_2025"
+    },
+    "turpin_2023.F1": {
+      "evidence_kind": "empirical",
+      "maps_to": [
+        "alternative"
+      ],
+      "method_families": [
+        "self_explanations"
+      ],
+      "source_id": "turpin_2023"
+    },
+    "turpin_2023.F2": {
+      "evidence_kind": "empirical",
+      "maps_to": [
+        "unused"
+      ],
+      "method_families": [
+        "self_explanations"
+      ],
+      "source_id": "turpin_2023"
+    },
+    "zhang_nanda_2024.F1": {
+      "evidence_kind": "empirical",
+      "maps_to": [
+        "artifact"
+      ],
+      "method_families": [
+        "component_attribution"
+      ],
+      "source_id": "zhang_nanda_2024"
+    },
+    "zhang_nanda_2024.F2": {
+      "evidence_kind": "empirical",
+      "maps_to": [
+        "artifact"
+      ],
+      "method_families": [
+        "component_attribution"
+      ],
+      "source_id": "zhang_nanda_2024"
+    },
+    "zhang_nanda_2024.F3": {
+      "evidence_kind": "empirical",
+      "maps_to": [
+        "measurement",
+        "artifact"
+      ],
+      "method_families": [
+        "component_attribution"
+      ],
+      "source_id": "zhang_nanda_2024"
+    }
+  },
+  "findings_by_family": {
+    "activation_verbalization": {
+      "alternative": [
+        "arcuschin_2025.F1",
+        "turpin_2023.F1",
+        "dead_salmons_2026.F2"
+      ],
+      "artifact": [
+        "dead_salmons_2026.F4"
+      ],
+      "chance": [
+        "dead_salmons_2026.F5",
+        "dead_salmons_2026.F7",
+        "dead_salmons_2026.F8"
+      ],
+      "confound": [],
+      "ill_posed": [
+        "dead_salmons_2026.F6"
+      ],
+      "measurement": [
+        "ajwani_2024.F1",
+        "bolukbasi_2021.F1",
+        "kantamneni_2025.F3",
+        "ramaswamy_2023.F3"
+      ],
+      "scope": [
+        "bolukbasi_2021.F1",
+        "bolukbasi_2021.F2",
+        "kantamneni_2025.F3",
+        "lanham_2023.F2",
+        "ramaswamy_2023.F1",
+        "dead_salmons_2026.F4"
+      ],
+      "selection": [
+        "dead_salmons_2026.F4",
+        "dead_salmons_2026.F8"
+      ],
+      "untrained": [
+        "heap_2025.F1",
+        "heap_2025.F2",
+        "dead_salmons_2026.F7"
+      ],
+      "unused": [
+        "lanham_2023.F1",
+        "ramaswamy_2023.F2",
+        "turpin_2023.F2"
+      ]
+    },
+    "causal_abstraction": {
+      "alternative": [
+        "meloux_2025_identifiable.F2",
+        "meloux_2025_identifiable.F1",
+        "dead_salmons_2026.F3",
+        "dead_salmons_2026.F2"
+      ],
+      "artifact": [
+        "sutter_2025.F1",
+        "makelov_2023.F1",
+        "meloux_2025_variance.F2",
+        "dead_salmons_2026.F4"
+      ],
+      "chance": [
+        "dead_salmons_2026.F5",
+        "dead_salmons_2026.F7",
+        "dead_salmons_2026.F8"
+      ],
+      "confound": [],
+      "ill_posed": [
+        "sutter_2025.F1",
+        "dead_salmons_2026.F6"
+      ],
+      "measurement": [],
+      "scope": [
+        "dead_salmons_2026.F4"
+      ],
+      "selection": [
+        "dead_salmons_2026.F4",
+        "dead_salmons_2026.F8"
+      ],
+      "untrained": [
+        "sutter_2025.F1",
+        "sutter_2025.F2",
+        "dead_salmons_2026.F7"
+      ],
+      "unused": [
+        "makelov_2023.F1"
+      ]
+    },
+    "circuits": {
+      "alternative": [
+        "meloux_2025_identifiable.F1",
+        "dead_salmons_2026.F3",
+        "meloux_2025_identifiable.F2",
+        "dead_salmons_2026.F2"
+      ],
+      "artifact": [
+        "meloux_2025_variance.F2",
+        "sutter_2025.F1",
+        "makelov_2023.F1",
+        "dead_salmons_2026.F4"
+      ],
+      "chance": [
+        "dead_salmons_2026.F5",
+        "dead_salmons_2026.F7",
+        "dead_salmons_2026.F8"
+      ],
+      "confound": [],
+      "ill_posed": [
+        "sutter_2025.F1",
+        "dead_salmons_2026.F6"
+      ],
+      "measurement": [],
+      "scope": [
+        "dead_salmons_2026.F4"
+      ],
+      "selection": [
+        "dead_salmons_2026.F4",
+        "dead_salmons_2026.F8"
+      ],
+      "untrained": [
+        "sutter_2025.F1",
+        "sutter_2025.F2",
+        "dead_salmons_2026.F7"
+      ],
+      "unused": [
+        "makelov_2023.F1"
+      ]
+    },
+    "component_attribution": {
+      "alternative": [
+        "makelov_2023.F2",
+        "hase_2023.F1",
+        "hase_2023.F2",
+        "mcgrath_2023.F1",
+        "dead_salmons_2026.F3",
+        "bilodeau_2024.F1",
+        "dead_salmons_2026.F2"
+      ],
+      "artifact": [
+        "hase_2023.F4",
+        "piratla_2024.F2",
+        "zhang_nanda_2024.F1",
+        "zhang_nanda_2024.F2",
+        "zhang_nanda_2024.F3",
+        "dombrowski_2019.F2",
+        "bilodeau_2024.F2",
+        "dombrowski_2019.F1",
+        "ghorbani_2019.F1",
+        "ghorbani_2019.F2",
+        "dead_salmons_2026.F4"
+      ],
+      "chance": [
+        "piratla_2024.F1",
+        "meloux_2025_variance.F1",
+        "dead_salmons_2026.F5",
+        "dead_salmons_2026.F7",
+        "dead_salmons_2026.F8"
+      ],
+      "confound": [],
+      "ill_posed": [
+        "hase_2023.F3",
+        "bilodeau_2024.F3",
+        "dead_salmons_2026.F6"
+      ],
+      "measurement": [
+        "hase_2023.F1",
+        "hase_2023.F3",
+        "mcgrath_2023.F2",
+        "ramaswamy_2023.F3",
+        "zhang_nanda_2024.F3",
+        "adebayo_2018.F1",
+        "adebayo_2018.F3"
+      ],
+      "scope": [
+        "ramaswamy_2023.F1",
+        "dead_salmons_2026.F4"
+      ],
+      "selection": [
+        "dead_salmons_2026.F4",
+        "dead_salmons_2026.F8"
+      ],
+      "untrained": [
+        "adebayo_2018.F1",
+        "dead_salmons_2026.F7"
+      ],
+      "unused": [
+        "ramaswamy_2023.F2"
+      ]
+    },
+    "counterfactual_examples": {
+      "alternative": [
+        "dead_salmons_2026.F2"
+      ],
+      "artifact": [
+        "dead_salmons_2026.F4"
+      ],
+      "chance": [
+        "dead_salmons_2026.F5",
+        "dead_salmons_2026.F7",
+        "dead_salmons_2026.F8"
+      ],
+      "confound": [],
+      "ill_posed": [
+        "dead_salmons_2026.F6"
+      ],
+      "measurement": [],
+      "scope": [
+        "dead_salmons_2026.F4"
+      ],
+      "selection": [
+        "dead_salmons_2026.F4",
+        "dead_salmons_2026.F8"
+      ],
+      "untrained": [
+        "dead_salmons_2026.F7"
+      ],
+      "unused": []
+    },
+    "example_based": {
+      "alternative": [
+        "dead_salmons_2026.F2"
+      ],
+      "artifact": [
+        "dead_salmons_2026.F4"
+      ],
+      "chance": [
+        "dead_salmons_2026.F5",
+        "dead_salmons_2026.F7",
+        "dead_salmons_2026.F8"
+      ],
+      "confound": [],
+      "ill_posed": [
+        "dead_salmons_2026.F6"
+      ],
+      "measurement": [],
+      "scope": [
+        "dead_salmons_2026.F4"
+      ],
+      "selection": [
+        "dead_salmons_2026.F4",
+        "dead_salmons_2026.F8"
+      ],
+      "untrained": [
+        "dead_salmons_2026.F7"
+      ],
+      "unused": []
+    },
+    "geometry": {
+      "alternative": [
+        "dead_salmons_2026.F2"
+      ],
+      "artifact": [
+        "li_2025.F1",
+        "li_2025.F2",
+        "dead_salmons_2026.F4"
+      ],
+      "chance": [
+        "dead_salmons_2026.F5",
+        "dead_salmons_2026.F7",
+        "dead_salmons_2026.F8"
+      ],
+      "confound": [],
+      "ill_posed": [
+        "dead_salmons_2026.F6"
+      ],
+      "measurement": [
+        "kantamneni_2025.F3"
+      ],
+      "scope": [
+        "heindrich_2025.F1",
+        "kantamneni_2025.F3",
+        "dead_salmons_2026.F4"
+      ],
+      "selection": [
+        "heindrich_2025.F2",
+        "kantamneni_2025.F1",
+        "kantamneni_2025.F2",
+        "kantamneni_2025.F4",
+        "dead_salmons_2026.F4",
+        "dead_salmons_2026.F8"
+      ],
+      "untrained": [
+        "heap_2025.F3",
+        "dead_salmons_2026.F1",
+        "heap_2025.F1",
+        "heap_2025.F2",
+        "dead_salmons_2026.F7"
+      ],
+      "unused": []
+    },
+    "global_surrogates": {
+      "alternative": [
+        "meloux_2025_identifiable.F1",
+        "meloux_2025_identifiable.F2",
+        "dead_salmons_2026.F3",
+        "dead_salmons_2026.F2"
+      ],
+      "artifact": [
+        "sutter_2025.F1",
+        "makelov_2023.F1",
+        "meloux_2025_variance.F2",
+        "dead_salmons_2026.F4"
+      ],
+      "chance": [
+        "dead_salmons_2026.F5",
+        "dead_salmons_2026.F7",
+        "dead_salmons_2026.F8"
+      ],
+      "confound": [],
+      "ill_posed": [
+        "sutter_2025.F1",
+        "dead_salmons_2026.F6"
+      ],
+      "measurement": [],
+      "scope": [
+        "dead_salmons_2026.F4"
+      ],
+      "selection": [
+        "dead_salmons_2026.F4",
+        "dead_salmons_2026.F8"
+      ],
+      "untrained": [
+        "sutter_2025.F1",
+        "sutter_2025.F2",
+        "dead_salmons_2026.F7"
+      ],
+      "unused": [
+        "makelov_2023.F1"
+      ]
+    },
+    "input_attribution": {
+      "alternative": [
+        "bilodeau_2024.F1",
+        "makelov_2023.F2",
+        "hase_2023.F1",
+        "hase_2023.F2",
+        "mcgrath_2023.F1",
+        "dead_salmons_2026.F3",
+        "dead_salmons_2026.F2"
+      ],
+      "artifact": [
+        "dombrowski_2019.F2",
+        "bilodeau_2024.F2",
+        "dombrowski_2019.F1",
+        "ghorbani_2019.F1",
+        "ghorbani_2019.F2",
+        "hase_2023.F4",
+        "piratla_2024.F2",
+        "zhang_nanda_2024.F1",
+        "zhang_nanda_2024.F2",
+        "zhang_nanda_2024.F3",
+        "dead_salmons_2026.F4"
+      ],
+      "chance": [
+        "piratla_2024.F1",
+        "meloux_2025_variance.F1",
+        "dead_salmons_2026.F5",
+        "dead_salmons_2026.F7",
+        "dead_salmons_2026.F8"
+      ],
+      "confound": [],
+      "ill_posed": [
+        "bilodeau_2024.F3",
+        "hase_2023.F3",
+        "dead_salmons_2026.F6"
+      ],
+      "measurement": [
+        "adebayo_2018.F1",
+        "adebayo_2018.F3",
+        "hase_2023.F1",
+        "hase_2023.F3",
+        "mcgrath_2023.F2",
+        "ramaswamy_2023.F3",
+        "zhang_nanda_2024.F3"
+      ],
+      "scope": [
+        "ramaswamy_2023.F1",
+        "dead_salmons_2026.F4"
+      ],
+      "selection": [
+        "dead_salmons_2026.F4",
+        "dead_salmons_2026.F8"
+      ],
+      "untrained": [
+        "adebayo_2018.F1",
+        "dead_salmons_2026.F7"
+      ],
+      "unused": [
+        "ramaswamy_2023.F2"
+      ]
+    },
+    "internal_statistics": {
+      "alternative": [
+        "dead_salmons_2026.F2"
+      ],
+      "artifact": [
+        "dead_salmons_2026.F4"
+      ],
+      "chance": [
+        "dead_salmons_2026.F5",
+        "dead_salmons_2026.F7",
+        "dead_salmons_2026.F8"
+      ],
+      "confound": [],
+      "ill_posed": [
+        "dead_salmons_2026.F6"
+      ],
+      "measurement": [],
+      "scope": [
+        "dead_salmons_2026.F4"
+      ],
+      "selection": [
+        "dead_salmons_2026.F4",
+        "dead_salmons_2026.F8"
+      ],
+      "untrained": [
+        "dead_salmons_2026.F7"
+      ],
+      "unused": []
+    },
+    "lenses": {
+      "alternative": [
+        "dead_salmons_2026.F2"
+      ],
+      "artifact": [
+        "hewitt_manning_2019.F2",
+        "dead_salmons_2026.F4"
+      ],
+      "chance": [
+        "dead_salmons_2026.F5",
+        "dead_salmons_2026.F7",
+        "dead_salmons_2026.F8"
+      ],
+      "confound": [
+        "conneau_2018.F2",
+        "maudslay_cotterell_2021.F1"
+      ],
+      "ill_posed": [
+        "hewitt_manning_2019.F2",
+        "dead_salmons_2026.F6"
+      ],
+      "measurement": [
+        "mcgrath_2023.F2",
+        "maudslay_cotterell_2021.F2",
+        "ravichander_2021.F3"
+      ],
+      "scope": [
+        "heindrich_2025.F1",
+        "dead_salmons_2026.F4"
+      ],
+      "selection": [
+        "kantamneni_2025.F1",
+        "kantamneni_2025.F4",
+        "dead_salmons_2026.F4",
+        "dead_salmons_2026.F8"
+      ],
+      "untrained": [
+        "conneau_2018.F1",
+        "dead_salmons_2026.F1",
+        "hewitt_manning_2019.F1",
+        "ravichander_2021.F2",
+        "dead_salmons_2026.F7"
+      ],
+      "unused": [
+        "ravichander_2021.F1"
+      ]
+    },
+    "other": {
+      "alternative": [
+        "dead_salmons_2026.F2"
+      ],
+      "artifact": [
+        "dead_salmons_2026.F4"
+      ],
+      "chance": [
+        "dead_salmons_2026.F5",
+        "dead_salmons_2026.F7",
+        "dead_salmons_2026.F8"
+      ],
+      "confound": [],
+      "ill_posed": [
+        "dead_salmons_2026.F6"
+      ],
+      "measurement": [],
+      "scope": [
+        "dead_salmons_2026.F4"
+      ],
+      "selection": [
+        "dead_salmons_2026.F4",
+        "dead_salmons_2026.F8"
+      ],
+      "untrained": [
+        "dead_salmons_2026.F7"
+      ],
+      "unused": []
+    },
+    "performance_benchmarking": {
+      "alternative": [
+        "dead_salmons_2026.F2"
+      ],
+      "artifact": [
+        "dead_salmons_2026.F4"
+      ],
+      "chance": [
+        "dead_salmons_2026.F5",
+        "dead_salmons_2026.F7",
+        "dead_salmons_2026.F8"
+      ],
+      "confound": [],
+      "ill_posed": [
+        "dead_salmons_2026.F6"
+      ],
+      "measurement": [],
+      "scope": [
+        "dead_salmons_2026.F4"
+      ],
+      "selection": [
+        "dead_salmons_2026.F4",
+        "dead_salmons_2026.F8"
+      ],
+      "untrained": [
+        "dead_salmons_2026.F7"
+      ],
+      "unused": []
+    },
+    "probing": {
+      "alternative": [
+        "dead_salmons_2026.F2"
+      ],
+      "artifact": [
+        "hewitt_manning_2019.F2",
+        "dead_salmons_2026.F4"
+      ],
+      "chance": [
+        "dead_salmons_2026.F5",
+        "dead_salmons_2026.F7",
+        "dead_salmons_2026.F8"
+      ],
+      "confound": [
+        "conneau_2018.F2",
+        "maudslay_cotterell_2021.F1"
+      ],
+      "ill_posed": [
+        "hewitt_manning_2019.F2",
+        "dead_salmons_2026.F6"
+      ],
+      "measurement": [
+        "maudslay_cotterell_2021.F2",
+        "ravichander_2021.F3",
+        "mcgrath_2023.F2"
+      ],
+      "scope": [
+        "heindrich_2025.F1",
+        "dead_salmons_2026.F4"
+      ],
+      "selection": [
+        "kantamneni_2025.F1",
+        "kantamneni_2025.F4",
+        "dead_salmons_2026.F4",
+        "dead_salmons_2026.F8"
+      ],
+      "untrained": [
+        "conneau_2018.F1",
+        "dead_salmons_2026.F1",
+        "hewitt_manning_2019.F1",
+        "ravichander_2021.F2",
+        "dead_salmons_2026.F7"
+      ],
+      "unused": [
+        "ravichander_2021.F1"
+      ]
+    },
+    "replacement_models": {
+      "alternative": [
+        "meloux_2025_identifiable.F1",
+        "meloux_2025_identifiable.F2",
+        "dead_salmons_2026.F3",
+        "dead_salmons_2026.F2"
+      ],
+      "artifact": [
+        "sutter_2025.F1",
+        "makelov_2023.F1",
+        "meloux_2025_variance.F2",
+        "dead_salmons_2026.F4"
+      ],
+      "chance": [
+        "dead_salmons_2026.F5",
+        "dead_salmons_2026.F7",
+        "dead_salmons_2026.F8"
+      ],
+      "confound": [],
+      "ill_posed": [
+        "sutter_2025.F1",
+        "dead_salmons_2026.F6"
+      ],
+      "measurement": [],
+      "scope": [
+        "dead_salmons_2026.F4"
+      ],
+      "selection": [
+        "dead_salmons_2026.F4",
+        "dead_salmons_2026.F8"
+      ],
+      "untrained": [
+        "sutter_2025.F1",
+        "sutter_2025.F2",
+        "dead_salmons_2026.F7"
+      ],
+      "unused": [
+        "makelov_2023.F1"
+      ]
+    },
+    "self_explanations": {
+      "alternative": [
+        "arcuschin_2025.F1",
+        "turpin_2023.F1",
+        "dead_salmons_2026.F2"
+      ],
+      "artifact": [
+        "dead_salmons_2026.F4"
+      ],
+      "chance": [
+        "dead_salmons_2026.F5",
+        "dead_salmons_2026.F7",
+        "dead_salmons_2026.F8"
+      ],
+      "confound": [],
+      "ill_posed": [
+        "dead_salmons_2026.F6"
+      ],
+      "measurement": [
+        "ajwani_2024.F1",
+        "bolukbasi_2021.F1",
+        "kantamneni_2025.F3",
+        "ramaswamy_2023.F3"
+      ],
+      "scope": [
+        "lanham_2023.F2",
+        "bolukbasi_2021.F1",
+        "bolukbasi_2021.F2",
+        "kantamneni_2025.F3",
+        "ramaswamy_2023.F1",
+        "dead_salmons_2026.F4"
+      ],
+      "selection": [
+        "dead_salmons_2026.F4",
+        "dead_salmons_2026.F8"
+      ],
+      "untrained": [
+        "heap_2025.F1",
+        "heap_2025.F2",
+        "dead_salmons_2026.F7"
+      ],
+      "unused": [
+        "lanham_2023.F1",
+        "turpin_2023.F2",
+        "ramaswamy_2023.F2"
+      ]
+    },
+    "sparse_dictionaries": {
+      "alternative": [
+        "dead_salmons_2026.F2"
+      ],
+      "artifact": [
+        "li_2025.F1",
+        "li_2025.F2",
+        "dead_salmons_2026.F4"
+      ],
+      "chance": [
+        "dead_salmons_2026.F5",
+        "dead_salmons_2026.F7",
+        "dead_salmons_2026.F8"
+      ],
+      "confound": [],
+      "ill_posed": [
+        "dead_salmons_2026.F6"
+      ],
+      "measurement": [
+        "kantamneni_2025.F3"
+      ],
+      "scope": [
+        "heindrich_2025.F1",
+        "kantamneni_2025.F3",
+        "dead_salmons_2026.F4"
+      ],
+      "selection": [
+        "heindrich_2025.F2",
+        "kantamneni_2025.F1",
+        "kantamneni_2025.F2",
+        "kantamneni_2025.F4",
+        "dead_salmons_2026.F4",
+        "dead_salmons_2026.F8"
+      ],
+      "untrained": [
+        "heap_2025.F3",
+        "dead_salmons_2026.F1",
+        "heap_2025.F1",
+        "heap_2025.F2",
+        "dead_salmons_2026.F7"
+      ],
+      "unused": []
+    },
+    "steering_directions": {
+      "alternative": [
+        "dead_salmons_2026.F2"
+      ],
+      "artifact": [
+        "hewitt_manning_2019.F2",
+        "dead_salmons_2026.F4"
+      ],
+      "chance": [
+        "dead_salmons_2026.F5",
+        "dead_salmons_2026.F7",
+        "dead_salmons_2026.F8"
+      ],
+      "confound": [
+        "conneau_2018.F2",
+        "maudslay_cotterell_2021.F1"
+      ],
+      "ill_posed": [
+        "hewitt_manning_2019.F2",
+        "dead_salmons_2026.F6"
+      ],
+      "measurement": [
+        "maudslay_cotterell_2021.F2",
+        "mcgrath_2023.F2",
+        "ravichander_2021.F3"
+      ],
+      "scope": [
+        "heindrich_2025.F1",
+        "dead_salmons_2026.F4"
+      ],
+      "selection": [
+        "kantamneni_2025.F1",
+        "kantamneni_2025.F4",
+        "dead_salmons_2026.F4",
+        "dead_salmons_2026.F8"
+      ],
+      "untrained": [
+        "conneau_2018.F1",
+        "dead_salmons_2026.F1",
+        "hewitt_manning_2019.F1",
+        "ravichander_2021.F2",
+        "dead_salmons_2026.F7"
+      ],
+      "unused": [
+        "ravichander_2021.F1"
+      ]
+    },
+    "training_data_attribution": {
+      "alternative": [
+        "bilodeau_2024.F1",
+        "makelov_2023.F2",
+        "hase_2023.F1",
+        "hase_2023.F2",
+        "mcgrath_2023.F1",
+        "dead_salmons_2026.F3",
+        "dead_salmons_2026.F2"
+      ],
+      "artifact": [
+        "ghorbani_2019.F2",
+        "dombrowski_2019.F2",
+        "bilodeau_2024.F2",
+        "dombrowski_2019.F1",
+        "ghorbani_2019.F1",
+        "hase_2023.F4",
+        "piratla_2024.F2",
+        "zhang_nanda_2024.F1",
+        "zhang_nanda_2024.F2",
+        "zhang_nanda_2024.F3",
+        "dead_salmons_2026.F4"
+      ],
+      "chance": [
+        "piratla_2024.F1",
+        "meloux_2025_variance.F1",
+        "dead_salmons_2026.F5",
+        "dead_salmons_2026.F7",
+        "dead_salmons_2026.F8"
+      ],
+      "confound": [],
+      "ill_posed": [
+        "bilodeau_2024.F3",
+        "hase_2023.F3",
+        "dead_salmons_2026.F6"
+      ],
+      "measurement": [
+        "adebayo_2018.F1",
+        "adebayo_2018.F3",
+        "hase_2023.F1",
+        "hase_2023.F3",
+        "mcgrath_2023.F2",
+        "ramaswamy_2023.F3",
+        "zhang_nanda_2024.F3"
+      ],
+      "scope": [
+        "ramaswamy_2023.F1",
+        "dead_salmons_2026.F4"
+      ],
+      "selection": [
+        "dead_salmons_2026.F4",
+        "dead_salmons_2026.F8"
+      ],
+      "untrained": [
+        "adebayo_2018.F1",
+        "dead_salmons_2026.F7"
+      ],
+      "unused": [
+        "ramaswamy_2023.F2"
+      ]
+    },
+    "unit_labelling": {
+      "alternative": [
+        "arcuschin_2025.F1",
+        "turpin_2023.F1",
+        "dead_salmons_2026.F2"
+      ],
+      "artifact": [
+        "dead_salmons_2026.F4"
+      ],
+      "chance": [
+        "dead_salmons_2026.F5",
+        "dead_salmons_2026.F7",
+        "dead_salmons_2026.F8"
+      ],
+      "confound": [],
+      "ill_posed": [
+        "dead_salmons_2026.F6"
+      ],
+      "measurement": [
+        "bolukbasi_2021.F1",
+        "kantamneni_2025.F3",
+        "ramaswamy_2023.F3",
+        "ajwani_2024.F1"
+      ],
+      "scope": [
+        "bolukbasi_2021.F1",
+        "bolukbasi_2021.F2",
+        "kantamneni_2025.F3",
+        "ramaswamy_2023.F1",
+        "lanham_2023.F2",
+        "dead_salmons_2026.F4"
+      ],
+      "selection": [
+        "dead_salmons_2026.F4",
+        "dead_salmons_2026.F8"
+      ],
+      "untrained": [
+        "heap_2025.F1",
+        "heap_2025.F2",
+        "dead_salmons_2026.F7"
+      ],
+      "unused": [
+        "ramaswamy_2023.F2",
+        "lanham_2023.F1",
+        "turpin_2023.F2"
+      ]
+    }
+  },
+  "generated_at": "2026-12-04T13:30:58+00:00",
+  "library_fingerprint": "cdaa953e5a3b8413",
+  "library_version": "0.1.0",
+  "risks": {
+    "alternative": {
+      "claim_types": [
+        "unique",
+        "cause",
+        "label",
+        "absent"
+      ],
+      "findings": [
+        "bilodeau_2024.F1",
+        "makelov_2023.F2",
+        "arcuschin_2025.F1",
+        "hase_2023.F1",
+        "hase_2023.F2",
+        "mcgrath_2023.F1",
+        "meloux_2025_identifiable.F1",
+        "meloux_2025_identifiable.F2",
+        "turpin_2023.F1",
+        "dead_salmons_2026.F2",
+        "dead_salmons_2026.F3"
+      ],
+      "name": "Other explanations fit the evidence equally well.",
+      "sources": [
+        "arcuschin_2025",
+        "bilodeau_2024",
+        "dead_salmons_2026",
+        "hase_2023",
+        "makelov_2023",
+        "mcgrath_2023",
+        "meloux_2025_identifiable",
+        "turpin_2023"
+      ]
+    },
+    "artifact": {
+      "claim_types": [
+        "exist",
+        "unique",
+        "cause",
+        "label",
+        "general",
+        "compare",
+        "absent"
+      ],
+      "findings": [
+        "dombrowski_2019.F2",
+        "sutter_2025.F1",
+        "makelov_2023.F1",
+        "bilodeau_2024.F2",
+        "dombrowski_2019.F1",
+        "ghorbani_2019.F1",
+        "ghorbani_2019.F2",
+        "hase_2023.F4",
+        "li_2025.F1",
+        "li_2025.F2",
+        "meloux_2025_variance.F2",
+        "piratla_2024.F2",
+        "zhang_nanda_2024.F1",
+        "zhang_nanda_2024.F2",
+        "zhang_nanda_2024.F3",
+        "dead_salmons_2026.F4",
+        "hewitt_manning_2019.F2"
+      ],
+      "name": "The method itself may create the result.",
+      "sources": [
+        "bilodeau_2024",
+        "dead_salmons_2026",
+        "dombrowski_2019",
+        "ghorbani_2019",
+        "hase_2023",
+        "hewitt_manning_2019",
+        "li_2025",
+        "makelov_2023",
+        "meloux_2025_variance",
+        "piratla_2024",
+        "sutter_2025",
+        "zhang_nanda_2024"
+      ]
+    },
+    "chance": {
+      "claim_types": [
+        "exist",
+        "unique",
+        "cause",
+        "label",
+        "general",
+        "compare",
+        "absent"
+      ],
+      "findings": [
+        "piratla_2024.F1",
+        "meloux_2025_variance.F1",
+        "dead_salmons_2026.F5",
+        "dead_salmons_2026.F7",
+        "dead_salmons_2026.F8"
+      ],
+      "name": "The result may be sampling noise.",
+      "sources": [
+        "dead_salmons_2026",
+        "meloux_2025_variance",
+        "piratla_2024"
+      ]
+    },
+    "confound": {
+      "claim_types": [
+        "exist",
+        "cause",
+        "label",
+        "general",
+        "compare",
+        "absent"
+      ],
+      "findings": [
+        "conneau_2018.F2",
+        "maudslay_cotterell_2021.F1"
+      ],
+      "name": "Input cues correlated with the property may produce the result.",
+      "sources": [
+        "conneau_2018",
+        "maudslay_cotterell_2021"
+      ]
+    },
+    "ill_posed": {
+      "claim_types": [
+        "exist",
+        "unique",
+        "cause",
+        "label",
+        "general",
+        "compare",
+        "absent"
+      ],
+      "findings": [
+        "bilodeau_2024.F3",
+        "sutter_2025.F1",
+        "hase_2023.F3",
+        "dead_salmons_2026.F6",
+        "hewitt_manning_2019.F2"
+      ],
+      "name": "The claim does not say what is explained, by what kind of explanation, or how success is measured.",
+      "sources": [
+        "bilodeau_2024",
+        "dead_salmons_2026",
+        "hase_2023",
+        "hewitt_manning_2019",
+        "sutter_2025"
+      ]
+    },
+    "measurement": {
+      "claim_types": [
+        "exist",
+        "unique",
+        "cause",
+        "label",
+        "general",
+        "compare",
+        "absent"
+      ],
+      "findings": [
+        "adebayo_2018.F1",
+        "adebayo_2018.F3",
+        "ajwani_2024.F1",
+        "bolukbasi_2021.F1",
+        "hase_2023.F1",
+        "hase_2023.F3",
+        "kantamneni_2025.F3",
+        "maudslay_cotterell_2021.F2",
+        "mcgrath_2023.F2",
+        "ramaswamy_2023.F3",
+        "ravichander_2021.F3",
+        "zhang_nanda_2024.F3"
+      ],
+      "name": "The metric or judge may not track the claimed property.",
+      "sources": [
+        "adebayo_2018",
+        "ajwani_2024",
+        "bolukbasi_2021",
+        "hase_2023",
+        "kantamneni_2025",
+        "maudslay_cotterell_2021",
+        "mcgrath_2023",
+        "ramaswamy_2023",
+        "ravichander_2021",
+        "zhang_nanda_2024"
+      ]
+    },
+    "scope": {
+      "claim_types": [
+        "exist",
+        "unique",
+        "cause",
+        "label",
+        "general",
+        "compare",
+        "absent"
+      ],
+      "findings": [
+        "bolukbasi_2021.F1",
+        "bolukbasi_2021.F2",
+        "heindrich_2025.F1",
+        "kantamneni_2025.F3",
+        "lanham_2023.F2",
+        "ramaswamy_2023.F1",
+        "dead_salmons_2026.F4"
+      ],
+      "name": "The result may hold only where it was tested.",
+      "sources": [
+        "bolukbasi_2021",
+        "dead_salmons_2026",
+        "heindrich_2025",
+        "kantamneni_2025",
+        "lanham_2023",
+        "ramaswamy_2023"
+      ]
+    },
+    "selection": {
+      "claim_types": [
+        "exist",
+        "unique",
+        "cause",
+        "label",
+        "general",
+        "compare",
+        "absent"
+      ],
+      "findings": [
+        "heindrich_2025.F2",
+        "kantamneni_2025.F1",
+        "kantamneni_2025.F2",
+        "dead_salmons_2026.F4",
+        "dead_salmons_2026.F8",
+        "kantamneni_2025.F4"
+      ],
+      "name": "The result may be the lucky winner of a search, or win only against weak or missing baselines.",
+      "sources": [
+        "dead_salmons_2026",
+        "heindrich_2025",
+        "kantamneni_2025"
+      ]
+    },
+    "untrained": {
+      "claim_types": [
+        "exist",
+        "unique",
+        "cause",
+        "label",
+        "compare"
+      ],
+      "findings": [
+        "sutter_2025.F1",
+        "heap_2025.F3",
+        "adebayo_2018.F1",
+        "conneau_2018.F1",
+        "dead_salmons_2026.F1",
+        "heap_2025.F1",
+        "heap_2025.F2",
+        "hewitt_manning_2019.F1",
+        "ravichander_2021.F2",
+        "sutter_2025.F2",
+        "dead_salmons_2026.F7"
+      ],
+      "name": "An untrained network would show the same result.",
+      "sources": [
+        "adebayo_2018",
+        "conneau_2018",
+        "dead_salmons_2026",
+        "heap_2025",
+        "hewitt_manning_2019",
+        "ravichander_2021",
+        "sutter_2025"
+      ]
+    },
+    "unused": {
+      "claim_types": [
+        "unique",
+        "cause",
+        "label"
+      ],
+      "findings": [
+        "makelov_2023.F1",
+        "lanham_2023.F1",
+        "ramaswamy_2023.F2",
+        "ravichander_2021.F1",
+        "turpin_2023.F2"
+      ],
+      "name": "It is there, but the model may not use it.",
+      "sources": [
+        "lanham_2023",
+        "makelov_2023",
+        "ramaswamy_2023",
+        "ravichander_2021",
+        "turpin_2023"
+      ]
+    }
+  },
+  "routes": {
+    "absent": [
+      "ill_posed",
+      "chance",
+      "selection",
+      "confound",
+      "artifact",
+      "alternative",
+      "scope",
+      "measurement"
+    ],
+    "cause": [
+      "ill_posed",
+      "chance",
+      "selection",
+      "untrained",
+      "confound",
+      "artifact",
+      "alternative",
+      "unused",
+      "scope",
+      "measurement"
+    ],
+    "compare": [
+      "ill_posed",
+      "chance",
+      "selection",
+      "untrained",
+      "confound",
+      "artifact",
+      "scope",
+      "measurement"
+    ],
+    "exist": [
+      "ill_posed",
+      "chance",
+      "selection",
+      "untrained",
+      "confound",
+      "artifact",
+      "scope",
+      "measurement"
+    ],
+    "general": [
+      "ill_posed",
+      "chance",
+      "selection",
+      "confound",
+      "artifact",
+      "scope",
+      "measurement"
+    ],
+    "label": [
+      "ill_posed",
+      "chance",
+      "selection",
+      "untrained",
+      "confound",
+      "artifact",
+      "alternative",
+      "unused",
+      "scope",
+      "measurement"
+    ],
+    "unique": [
+      "ill_posed",
+      "chance",
+      "selection",
+      "untrained",
+      "artifact",
+      "alternative",
+      "unused",
+      "scope",
+      "measurement"
+    ]
+  },
+  "warnings": []
+}

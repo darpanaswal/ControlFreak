@@ -1,0 +1,38 @@
+source_id: ajwani_2024
+title: "LLM-Generated Black-Box Explanations Can Be Adversarially Helpful"
+authors: [Rohan Ajwani, Shashidhar Reddy Javaji, Frank Rudzicz, Zining Zhu]
+year: 2024
+venue: "NeurIPS 2024 Workshop on Regulatable ML"
+url: "https://arxiv.org/abs/2405.06800"
+evidence_kind: empirical
+summary: >
+  When asked to explain a given (incorrect) answer from inputs and outputs
+  only, LLMs (GPT-3.5, GPT-4, Claude, Cohere) produce persuasive explanations
+  that raise human and LLM-evaluator confidence in wrong answers on ECQA and
+  SNLI. The explanations use strategies such as reframing the question,
+  selective evidence and confidence manipulation (reframing in over 90% of
+  inference explanations, selective presentation in over 60% of commonsense
+  ones).
+findings:
+  - finding_id: ajwani_2024.F1
+    method_families: [self_explanations]
+    evidence_kind: empirical
+    setting: "Black-box explanations of a supplied answer: 500 ECQA questions with a 'second-best' answer, 600 SNLI pairs explained as Neutral; human annotators and LLM evaluators (Vicuna-33B, WizardLM-70B, Mixtral)"
+    finding: >
+      Explanations for incorrect answers significantly increase human and LLM
+      evaluators' conviction in those answers, using reframing, cherry-picked
+      evidence and expressed confidence.
+    implication: >
+      A natural-language explanation that sounds convincing can be produced for
+      any answer, so persuasiveness (to humans or LLM judges) is not evidence of
+      correctness or faithfulness.
+    maps_to: [measurement]
+    control: >
+      Evaluate explanations against ground truth or interventions, not by rated
+      plausibility; check whether the explainer produces equally convincing
+      explanations for wrong answers.
+    applies_when: "Explanation quality is judged by human or LLM ratings of convincingness or helpfulness."
+    does_not_apply_when: "Explanations are validated against counterfactual behaviour."
+    caveats:
+      - "Explanations are generated post hoc for a supplied answer, not the model's own reasoning; relevance is to evaluation of explanations rather than CoT per se."
+    anchor: "Secs. 1, 3-5; Fig. 1"

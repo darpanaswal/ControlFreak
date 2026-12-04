@@ -1,0 +1,68 @@
+source_id: ramaswamy_2023
+title: "Overlooked factors in concept-based explanations: Dataset choice, concept learnability, and human capability"
+authors: [Vikram V. Ramaswamy, Sunnie S. Y. Kim, Ruth Fong, Olga Russakovsky]
+year: 2023
+venue: "CVPR 2023"
+url: "https://arxiv.org/abs/2207.09615"
+evidence_kind: empirical
+summary: >
+  Studies concept-based explanation methods (a linear Baseline, NetDissect,
+  TCAV, IBD, Concept Bottleneck) on a Places365 ResNet18 and on CUB. The probe
+  dataset used to generate explanations largely determines them; concepts used
+  in explanations are often harder to learn than the classes they explain; and
+  human studies show explanations with more than ~32 concepts are of little
+  practical use and give little advantage over example-based explanations.
+findings:
+  - finding_id: ramaswamy_2023.F1
+    method_families: [component_attribution, unit_labelling]
+    evidence_kind: empirical
+    setting: "Places365 ResNet18 explained with Baseline (L1 logistic), NetDissect and TCAV using ADE20k vs Pascal probe datasets (both Broden subsets)"
+    finding: >
+      Different probe datasets yield very different explanations: class-level
+      concept sets differ (arena/hockey: grandstand, goal, ice-rink vs
+      plaything, road); 60 of 123 neurons get very different NetDissect labels;
+      TCAV vectors for the same well-learned concepts (mean AUC > 85%) have mean
+      cosine similarity ~0.08 across the two datasets.
+    implication: >
+      A concept explanation describes the model on the probe distribution; it
+      is not a property of the model alone and may not transfer.
+    maps_to: [scope]
+    control: >
+      Recompute concept explanations (labels, CAVs) with a second probe dataset
+      and report agreement (label overlap, CAV cosine similarity); prefer probe
+      data matching the model's training distribution.
+    applies_when: "Concept labels, concept vectors or concept importances are derived from one probe dataset."
+    does_not_apply_when: "Agreement across probe datasets is reported."
+    caveats:
+      - "Vision models; the probe-dataset dependence is expected to carry over to LMs (see bolukbasi_2021)."
+    anchor: "Sec. 3, Tables 1-2, Fig. 2"
+  - finding_id: ramaswamy_2023.F2
+    method_families: [component_attribution, unit_labelling]
+    evidence_kind: empirical
+    setting: "Learnability (normalized AP of linear predictors on ResNet18 features) of Broden and CUB concepts vs target classes"
+    finding: >
+      Concepts used in explanations are frequently harder to learn than the
+      target classes (e.g. bathroom explained by toilet, shower, countertop,
+      bathtub, screen-door, all less learnable than bathroom).
+    implication: "If a concept is harder to detect than the class, it is implausible that the model computes the class via that concept; the explanation may be correlational."
+    maps_to: [unused]
+    control: "Check that explanatory concepts are at least as learnable from the representation as the outputs they explain; prefer causal tests of concept use."
+    applies_when: "A model's output is explained as a combination of concepts."
+    does_not_apply_when: ""
+    caveats: []
+    anchor: "Sec. 4, Fig. 3"
+  - finding_id: ramaswamy_2023.F3
+    method_families: [component_attribution, unit_labelling]
+    evidence_kind: empirical
+    setting: "Human study with 125 MTurk participants; explanations with 8-32+ concepts vs example-based explanations"
+    finding: >
+      Recognition of relevant concepts drops from 71.7% with 8 concepts to 56.8%
+      with 32; most participants want at most 32 concepts; concept explanations
+      barely help predict model outputs (64.8% vs 60.0% for example-based).
+    implication: "Explanations that are technically faithful but too complex may not deliver the understanding they claim."
+    maps_to: [measurement]
+    control: "Evaluate explanations by whether users can predict model behaviour with them, against a simple baseline explanation."
+    applies_when: "A paper claims its explanations make the model understandable to people."
+    does_not_apply_when: ""
+    caveats: []
+    anchor: "Sec. 1 key insights; human study section"

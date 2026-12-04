@@ -1,0 +1,55 @@
+source_id: bolukbasi_2021
+title: "An Interpretability Illusion for BERT"
+authors: [Tolga Bolukbasi, Adam Pearce, Ann Yuan, Andy Coenen, Emily Reif, Fernanda Viégas, Martin Wattenberg]
+year: 2021
+venue: "arXiv 2104.07143"
+url: "https://arxiv.org/abs/2104.07143"
+evidence_kind: empirical
+summary: >
+  Interprets BERT-base final-layer [CLS] neurons and random directions by their
+  top-activating sentences in four corpora (QQP, QNLI, Wikipedia, BookCorpus).
+  Within one corpus, most neurons and random directions show a clear pattern;
+  across corpora the same direction shows different patterns (2.5 distinct
+  patterns per neuron on average). Traces the illusion to corpora occupying
+  distinct regions of embedding space and local semantic clustering, and
+  distinguishes global, dataset-level and local concepts.
+findings:
+  - finding_id: bolukbasi_2021.F1
+    method_families: [unit_labelling]
+    evidence_kind: empirical
+    setting: "BERT-base [CLS] final layer; top-10 activating sentences for 25 random neurons, 33 random directions and 29 random sentence sets; blinded two-annotator labelling"
+    finding: >
+      Top-activating sentence sets contained a recognizable pattern for 80% of
+      neurons and 82% of random directions, versus 14% of random sentence sets;
+      the pattern found for a direction changed with the corpus (e.g. neuron
+      221: song titles in QQP, dated historical events in QNLI, objects taken
+      from pockets in BookCorpus).
+    implication: >
+      Interpreting a unit or direction from max-activating examples in one
+      dataset shows a dataset-level regularity, not the concept the model
+      encodes; random directions look just as meaningful.
+    maps_to: [measurement, scope]
+    control: >
+      Repeat max-activating-example interpretation on several unrelated corpora
+      and on random directions as a null; annotate blind to condition.
+    applies_when: "A neuron, SAE latent or direction is labelled from its top-activating examples in a single dataset."
+    does_not_apply_when: "The label is validated across multiple corpora and against random directions."
+    caveats:
+      - "BERT-base [CLS] representations only; the authors note informal evidence for earlier layers too."
+    anchor: "Secs. 1, 3.2, 4, Table 1, Fig. 2"
+  - finding_id: bolukbasi_2021.F2
+    method_families: [unit_labelling]
+    evidence_kind: empirical
+    setting: "UMAP of sentence embeddings and a linear SVM separating the four corpora; token-frequency monotonicity along neuron directions"
+    finding: >
+      Corpora are almost linearly separable in BERT's embedding space, so the top
+      activations of any direction come from different regions per corpus; many
+      token-direction relations are monotonic in one corpus but not across
+      corpora (dataset-level rather than global concept directions).
+    implication: "A direction can be meaningful only within the region of activation space a dataset occupies; claims of global concept directions need cross-distribution checks."
+    maps_to: [scope]
+    control: "Test whether the concept-direction relation (e.g. monotonic token frequency) holds on inputs from distributions other than the one used to find it."
+    applies_when: "A concept direction is found and validated on the same narrow dataset."
+    does_not_apply_when: ""
+    caveats: []
+    anchor: "Secs. 5.1-5.2, Figs. 1, 4-6, Table 3"

@@ -1,0 +1,124 @@
+source_id: hase_2023
+title: "Does Localization Inform Editing? Surprising Differences in Causality-Based Localization vs. Knowledge Editing in Language Models"
+authors: [Peter Hase, Mohit Bansal, Been Kim, Asma Ghandeharioun]
+year: 2023
+venue: "NeurIPS 2023"
+url: "https://arxiv.org/abs/2301.04213"
+evidence_kind: empirical
+summary: >
+  Tests the assumption that a fact should be edited where localization says it
+  is stored. For 652 CounterFact facts known by GPT-J, compares, fact by fact
+  and layer by layer, the Causal Tracing effect of MLP layers with the success
+  of editing that layer (ROME, MEMIT, constrained finetuning on 1 or 5 layers).
+  Tracing effects are unrelated to edit success: the choice of edit layer
+  explains almost all of the variance, and tracing adds at most 3% even for
+  editing problems designed to match tracing. Results hold for ZSRE, GPT2-XL,
+  representation zeroing and other edit metrics. Concludes that localization
+  and editing answer different questions, so editing at a localized component
+  does not validate the localization.
+findings:
+  - finding_id: hase_2023.F1
+    method_families: [component_attribution]
+    evidence_kind: empirical
+    setting: "GPT-J 6B, 652 CounterFact facts the model completes correctly; Causal Tracing over MLP layers (window 5, max over tokens, fraction restored) vs ROME rewrite score at layers 1, 5, 6, 9, 13, 17, 21, 25, 28; per-fact regressions"
+    finding: >
+      Across facts, the tracing effect at a layer does not predict how well an
+      edit at that layer succeeds: at ROME's default layer 6 the correlation is
+      slightly negative (rho = -0.13) and near zero at most other layers. In a
+      regression of rewrite score, the edit layer alone explains 94.7% of the
+      variance and adding the tracing effect raises this to 94.8%. The result
+      holds for MEMIT and constrained finetuning, paraphrase, neighborhood and
+      overall scores, ZSRE, GPT2-XL, other window sizes, the last subject token,
+      and representation zeroing as the localization method.
+    implication: >
+      Successful editing or intervention at a component does not show that the
+      component is where the behavior or knowledge is localized, and a
+      localization result does not show where an intervention works best.
+    maps_to: [measurement, alternative]
+    control: >
+      Analyze localization and intervention fact by fact: for each datapoint,
+      record the localization effect and the intervention's success at every
+      candidate layer, regress success on the layer (as a category) with and
+      without the localization effect, and report the added R2 with an F-test
+      comparing the two models, instead of comparing curves averaged over the
+      dataset.
+    applies_when: "A paper validates a localization by editing or intervening at the localized component, or chooses where to intervene from a localization result."
+    does_not_apply_when: "The claim is only about where information is carried in the forward pass, without using intervention success as evidence for it."
+    caveats:
+      - "Layer-level MLP localization and layer-level MLP editing on short factual prompts (CounterFact, ZSRE) in GPT-J and GPT2-XL; the authors caution against applying it beyond this setting."
+      - "The authors do not claim Causal Tracing is invalid: it may answer a different question (where information is carried) than editing (where to intervene)."
+    anchor: "Sec. 4.3, Fig. 4, Table 1 ('Additional Robustness Experiments'); Appendix B (Figs. 19-22), Appendix C (Tables 4-6, Figs. 12-16)"
+  - finding_id: hase_2023.F2
+    method_families: [component_attribution]
+    evidence_kind: empirical
+    setting: "GPT-J 6B on CounterFact; layer where each fact's Causal Tracing curve peaks vs ROME/MEMIT edit layers 4-9; ROME rewrite score by edit layer"
+    finding: >
+      Many facts have their tracing peak outside the layers ROME and MEMIT edit
+      (e.g. layers 1-3 and 16-20), yet ROME reaches a rewrite score of 99% at
+      layer 6 and above 96% at every layer except the last. A fact can be
+      changed by editing layers where localization says it is not stored.
+    implication: >
+      An intervention that succeeds at the localized component is not evidence
+      that the component is necessary or the only place the behavior can be
+      changed: the same change may be achievable elsewhere in the network.
+    maps_to: [alternative]
+    control: >
+      Run the same intervention at components the localization did not select
+      (other layers, across the whole network) and report whether it works
+      there as well; claim that the localized component matters only if the
+      intervention succeeds there clearly more than elsewhere.
+    applies_when: "A claim that a component stores or implements something rests on an intervention at that component succeeding."
+    does_not_apply_when: "The intervention is shown to succeed at the localized component and not at the others."
+    caveats:
+      - "The authors' explanation (an edit at one layer can override information accrued over other layers) is a hypothesis left to future work."
+    anchor: "Sec. 1, Fig. 1; Sec. 4.2; Sec. 2 ('Relating Localization to Editing'); Sec. 6; Appendix Figs. 7, 9"
+  - finding_id: hase_2023.F3
+    method_families: [component_attribution]
+    evidence_kind: empirical
+    setting: "GPT-J 6B on CounterFact; five editing problems (Error Injection, Tracing Reversal, Fact Erasure, Fact Amplification, Fact Forcing on the noised subject input used by Causal Tracing) x ROME, MEMIT, FT-1, FT-5; subset of 74 facts with tracing effects concentrated in few layers"
+    finding: >
+      Even for editing problems built to match Causal Tracing's input, target
+      and objective, adding the tracing effect to the edit layer raises the R2
+      for edit success by at most 3.2% (Fact Forcing with finetuning,
+      p < 1e-4), while the edit layer alone explains 58.5% on average. Editing
+      five layers to match the five restored layers does not help, and facts
+      whose tracing effects are concentrated in a few layers give the same
+      result.
+    implication: >
+      Localization and intervention methods answer different questions; one
+      cannot be used to validate or motivate the other unless the question each
+      answers is stated and shown to be the same.
+    maps_to: [ill_posed, measurement]
+    control: >
+      State the question the localization method answers and the question the
+      intervention answers (input, target output, objective), and test whether
+      they align, e.g. by matching the intervention's input and objective to
+      the localization method's and checking how much of the intervention's
+      success the localization effect then explains.
+    applies_when: "Localization results are validated by editing or another intervention, or an intervention method is motivated by a localization method."
+    does_not_apply_when: "The paper states both questions and shows they coincide for its setting."
+    caveats:
+      - "Fact Forcing is of little practical use; it is included only because it matches Causal Tracing's design."
+    anchor: "Sec. 5.1-5.3, Figs. 5-6; Appendix Table 3; Appendix B (concentrated tracing effects, Table 2)"
+  - finding_id: hase_2023.F4
+    method_families: [component_attribution]
+    evidence_kind: empirical
+    setting: "Causal Tracing over MLP layers in GPT-J (28 layers) with tracing window sizes from 1 to 10"
+    finding: >
+      Tracing effects grow as more adjacent layers are restored together, and
+      the layer where each fact's tracing curve peaks shifts outward toward the
+      first and last layers as the window shrinks: with a window of 10 the
+      effect reported for layer 5 restores layers 1-10, so large windows favor
+      middle layers over the first ones.
+    implication: >
+      Where a windowed restoration method locates information partly reflects
+      the window size, not only the model.
+    maps_to: [artifact]
+    control: >
+      Report localization for several window sizes, including a window of 1,
+      and check that the localized layers do not move with the window.
+    applies_when: "A localization claim rests on causal tracing or activation patching that restores several adjacent layers at once."
+    does_not_apply_when: "Results are reported with a window of 1 or shown to be stable across window sizes."
+    caveats:
+      - "Shown for one model (GPT-J); the clipping effect follows from how windowed tracing values are computed."
+    anchor: "Sec. 3.2; Appendix Figs. 10-11"

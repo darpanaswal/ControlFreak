@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "controlfreak"
+version = "1.0.0"
+description = "Claim-level falsification of interpretability papers against a library of methodological risks and controls, as a Claude Code skill and a command-line tool."
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = ["pyyaml>=5.4", "pymupdf>=1.24"]
+
+[project.optional-dependencies]
+api = ["anthropic"]   # --provider api (Claude through the Anthropic API)
+
+[project.scripts]
+controlfreak = "controlfreak.cli:main"
+
+[tool.setuptools]
+# The wheel carries the prompts, the library and the skill inside the package (controlfreak/prompts, .../library,
+# .../skill); in a checkout the code reads them from the repository root (common.data_dir).
+package-dir = { "" = "src", "controlfreak.prompts" = "prompts", "controlfreak.library" = "library", "controlfreak.skill" = "skill" }
+packages = ["controlfreak", "controlfreak.prompts", "controlfreak.library", "controlfreak.skill"]
+
+[tool.setuptools.package-data]
+controlfreak = ["templates/*.html"]
+"controlfreak.prompts" = ["*.md", "full/*.md"]
+"controlfreak.library" = ["taxonomy.yaml", "index.json", "sources/*.yaml"]
+"controlfreak.skill" = ["SKILL.md"]
