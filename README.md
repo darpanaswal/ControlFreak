@@ -69,6 +69,7 @@ routed and judged again.
 | [`library/`](library/) | The findings library: [`taxonomy.yaml`](library/taxonomy.yaml) (method families, claim types, risks with their general controls) and [`sources/`](library/sources/) (one file per source paper, with its findings). |
 | [`src/controlfreak/`](src/controlfreak/) | The code. |
 | [`skill/`](skill/) | The Claude Code skill. |
+| [`corpus/`](corpus/) | Not part of the agent: the instructions that selected the 1,993 papers of the paper's corpus. |
 | [`tests/`](tests/) | Offline tests (no model calls): `python3 -m unittest discover -s tests`. |
 
 ## The findings library
