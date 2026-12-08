@@ -16,9 +16,9 @@ no API key needed), or through the Anthropic API.
 ## Install
 
 ```bash
-pip install controlfreak-1.0.0-py3-none-any.whl    # or: pip install .  in this repository
-pip install "controlfreak[api]"                     # only for --provider api
-controlfreak install                                # the Claude Code skill (optional)
+pip install git+https://github.com/darpanaswal/ControlFreak.git   # or: pip install .  in a clone of this repository
+pip install anthropic                                             # only for --provider api
+controlfreak install                                              # the Claude Code skill (optional)
 ```
 
 The default provider calls `claude -p`, so [Claude Code](https://claude.com/claude-code)
@@ -53,7 +53,7 @@ only adds steps 5 and 6.
 | `--provider` | Calls Claude through | Needs |
 |---|---|---|
 | `claude-code` (default) | `claude -p`, one headless call per request | a logged-in Claude Code |
-| `api` | the Anthropic API | `ANTHROPIC_API_KEY`, `pip install "controlfreak[api]"` |
+| `api` | the Anthropic API | `ANTHROPIC_API_KEY`, `pip install anthropic` |
 
 Both use Claude Haiku 5.5 at medium reasoning effort (`--model`, `--effort` to
 change), make up to 8 calls in parallel (`--workers`), and cache each paper's

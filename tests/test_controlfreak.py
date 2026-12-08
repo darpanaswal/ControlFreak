@@ -962,6 +962,16 @@ class ClaudeClientTests(unittest.TestCase):
             ClaudeClient(client=FakeAnthropic(fake_message("", stop_reason="refusal"))).complete_json(request)
         self.assertEqual(ctx.exception.kind, "refusal")   # recorded as final, as with Claude Code
 
+    def test_missing_api_key_stops_the_run(self):
+        from controlfreak.anthropic_client import ClaudeClient  # noqa: PLC0415
+        from controlfreak.claude_cli import CLIError  # noqa: PLC0415
+
+        client = ClaudeClient(client=FakeAnthropic(fake_message("ok")))
+        client.own_client = True   # as if the SDK client were built from an environment without ANTHROPIC_API_KEY
+        with self.assertRaises(CLIError) as ctx:
+            client.preflight()
+        self.assertEqual(ctx.exception.kind, "auth")   # exit status 75, like a bad key
+
 
 class CommandTests(unittest.TestCase):
     """The command line: the two modes, the skill, and the instructions shipped in prompts/full/."""

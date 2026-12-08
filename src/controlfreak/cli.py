@@ -183,7 +183,7 @@ def build_parser() -> argparse.ArgumentParser:
     g = p.add_argument_group("model")
     g.add_argument("--provider", choices=PROVIDERS, default="claude-code",
                    help="claude-code (default): `claude -p` on your Claude Code login, e.g. a Claude subscription; "
-                        "api: the Anthropic API with ANTHROPIC_API_KEY (pip install \"controlfreak[api]\").")
+                        "api: the Anthropic API with ANTHROPIC_API_KEY (pip install anthropic).")
     g.add_argument("--model", default=None, help=f"Claude model (default: {DEFAULT_MODEL}).")
     g.add_argument("--effort", default=None, help=f"Reasoning effort (default: {DEFAULT_EFFORT}).")
     g.add_argument("--workers", type=int, default=8, help="Calls in parallel.")

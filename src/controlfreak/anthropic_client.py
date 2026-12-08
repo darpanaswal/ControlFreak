@@ -33,7 +33,7 @@ def _sdk():
     try:
         import anthropic  # noqa: PLC0415 - optional dependency
     except ImportError as exc:
-        raise PipelineError('--provider api needs the Anthropic SDK: pip install "controlfreak[api]"') from exc
+        raise PipelineError('--provider api needs the Anthropic SDK: pip install anthropic') from exc
     return anthropic
 
 
@@ -73,6 +73,7 @@ def user_content(text: str) -> list:
 class ClaudeClient:
     def __init__(self, model: str = DEFAULT_CLAUDE_MODEL, effort: str = "medium", max_tokens: int = 32000,
                  fallbacks: bool = True, client: Any = None) -> None:
+        self.own_client = client is None
         self.client = client or _sdk().Anthropic()
         self.model = model
         self.effort = effort
@@ -81,6 +82,8 @@ class ClaudeClient:
 
     def preflight(self) -> None:
         """One tiny call before a run, so a bad key or an unusable model stops the run before any work."""
+        if self.own_client and not (getattr(self.client, "api_key", None) or getattr(self.client, "auth_token", None)):
+            raise CLIError("Claude API error: no API key (ANTHROPIC_API_KEY is not set)", "auth")
         try:
             self.client.messages.create(model=self.model, max_tokens=16, messages=[{"role": "user", "content": "Say ok."}])
         except _api_errors() as exc:

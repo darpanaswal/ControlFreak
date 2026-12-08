@@ -7,8 +7,8 @@ description: Diagnose an interpretability paper, draft or claim, claim by claim,
 
 Diagnose the paper with the `controlfreak` command (installed with the `controlfreak` package; in a
 checkout of its repository without the package installed, run `python3 -m controlfreak` with `src` on
-`PYTHONPATH`). If the command is missing, ask the user to install the package (`pip install` the wheel
-or the repository, then `controlfreak install`).
+`PYTHONPATH`). If the command is missing, ask the user to install the package
+(`pip install git+https://github.com/darpanaswal/ControlFreak.git`, then `controlfreak install`).
 
 ControlFreak makes every model call itself: claim extraction, one judgement per empirical claim and
 one consolidation call per paper, with Claude Haiku 5.5 at medium reasoning effort. Routing claims to
@@ -21,7 +21,7 @@ Do not answer its requests yourself, and do not edit its request or response fil
   login, e.g. a Claude subscription. No API key is needed.
 - `--provider api`: the Anthropic API, billed to `ANTHROPIC_API_KEY`. Use it only when the user asks
   for the API, or when `claude` cannot be used and `ANTHROPIC_API_KEY` is set. It needs
-  `pip install "controlfreak[api]"`.
+  `pip install anthropic`.
 
 ## Choose the mode
 
