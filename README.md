@@ -6,6 +6,10 @@ extracts the paper's claims, finds the risks that could undermine each empirical
 claim, judges whether the paper rules each one out, and reports the missing
 controls by priority.
 
+Paper: [Is AI Interpretability Out of Control? Mapping and Auditing Methodological
+Risks](https://arxiv.org/abs/2612.10031) · Project page:
+[darpanaswal.github.io/projects/controlfreak](https://darpanaswal.github.io/projects/controlfreak/)
+
 It runs on Claude: through your Claude Code login (a Claude subscription works,
 no API key needed), or through the Anthropic API.
 
@@ -89,4 +93,22 @@ file, then validate the library and rebuild its index:
 controlfreak library                             # validate, write library/index.json
 controlfreak library --page library.html         # also a browsable page of the library
 controlfreak instructions --write prompts/full   # after changing the taxonomy or a prompt
+```
+
+## Citation
+
+If you use ControlFreak, its taxonomy or its library, please cite:
+
+```bibtex
+@misc{aswal2026controlfreak,
+  title         = {Is {AI} Interpretability Out of Control? Mapping and Auditing Methodological Risks},
+  author        = {Aswal, Darpan and M{\'e}loux, Maxime and Helmers, Flora and Zhou, Yongxin
+                   and Zhang, Xinhao and Dirupo, Giada and Portet, Fran{\c{c}}ois
+                   and Li, Chuyuan and Peyrard, Maxime},
+  year          = {2026},
+  eprint        = {2612.10031},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CL},
+  url           = {https://arxiv.org/abs/2612.10031}
+}
 ```

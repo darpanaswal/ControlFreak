@@ -1,0 +1,52 @@
+cff-version: 1.2.0
+message: "If you use ControlFreak, please cite the paper below."
+title: "ControlFreak"
+type: software
+repository-code: "https://github.com/darpanaswal/ControlFreak"
+url: "https://darpanaswal.github.io/projects/controlfreak/"
+version: "1.0.0"
+authors:
+  - family-names: Aswal
+    given-names: Darpan
+  - family-names: Méloux
+    given-names: Maxime
+  - family-names: Helmers
+    given-names: Flora
+  - family-names: Zhou
+    given-names: Yongxin
+  - family-names: Zhang
+    given-names: Xinhao
+  - family-names: Dirupo
+    given-names: Giada
+  - family-names: Portet
+    given-names: François
+  - family-names: Li
+    given-names: Chuyuan
+  - family-names: Peyrard
+    given-names: Maxime
+preferred-citation:
+  type: article
+  title: "Is AI Interpretability Out of Control? Mapping and Auditing Methodological Risks"
+  authors:
+    - family-names: Aswal
+      given-names: Darpan
+    - family-names: Méloux
+      given-names: Maxime
+    - family-names: Helmers
+      given-names: Flora
+    - family-names: Zhou
+      given-names: Yongxin
+    - family-names: Zhang
+      given-names: Xinhao
+    - family-names: Dirupo
+      given-names: Giada
+    - family-names: Portet
+      given-names: François
+    - family-names: Li
+      given-names: Chuyuan
+    - family-names: Peyrard
+      given-names: Maxime
+  journal: "arXiv preprint arXiv:2612.10031"
+  year: 2026
+  doi: "10.48550/arXiv.2612.10031"
+  url: "https://arxiv.org/abs/2612.10031"
