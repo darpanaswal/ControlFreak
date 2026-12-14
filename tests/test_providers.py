@@ -223,6 +223,19 @@ class EffortTests(unittest.TestCase):
             self.assertEqual("fallbacks" in ClaudeClient(model=model, client=object()).request_body(request), fallback, model)
 
 
+class PromptSizeTests(unittest.TestCase):
+    def test_a_rejected_answer_does_not_count_the_paper_twice(self):
+        from controlfreak.claude_cli import prompt_size  # noqa: PLC0415
+
+        def usage(new, cached, **more):
+            return {"input_tokens": 2, "cache_read_input_tokens": cached, "cache_creation_input_tokens": new, **more}
+
+        once = {"num_turns": 2, "usage": usage(1000, 0, iterations=[usage(1000, 0)])}
+        twice = {"num_turns": 3, "usage": usage(1300, 1000, input_tokens=4, iterations=[usage(300, 1000)])}  # as the CLI reports it
+        self.assertEqual((prompt_size(once), prompt_size(twice)), (1002, 1002))
+        self.assertEqual(prompt_size({"num_turns": 3, "usage": usage(2000, 0)}), 1001)  # a CLI without `iterations`
+
+
 class ModelMixingTests(unittest.TestCase):
     """Saved answers are reused, so a rerun with another model must not report the old model's answers as its own."""
 

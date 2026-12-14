@@ -232,6 +232,20 @@ def parse_json(text: str) -> Dict[str, Any]:
     raise PipelineError(f"response is not JSON: {text[:300]}")
 
 
+def prompt_size(out: Dict[str, Any]) -> int:
+    """Tokens of the prompt as first sent. When an answer does not match the schema, the CLI calls the model again with
+    the conversation so far, and `usage` sums these calls, while its `iterations` holds the last one alone."""
+    def size(usage: Dict[str, Any]) -> int:
+        return sum(usage.get(k, 0) or 0 for k in ("input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens"))
+
+    usage = out.get("usage") or {}
+    calls = (out.get("num_turns") or 2) - 1  # the last turn is the accepted answer's
+    if calls < 2:
+        return size(usage)
+    last = [size(u) for u in (usage.get("iterations") or [])[-1:]]
+    return (size(usage) - last[0]) // (calls - 1) if last else size(usage) // calls
+
+
 class ClaudeCLIClient:
     """The client for `--provider claude-code`: same interface as ClaudeClient."""
 
@@ -253,6 +267,7 @@ class ClaudeCLIClient:
             "output_tokens": usage.get("output_tokens", 0) or 0,
             "cached_input_tokens": usage.get("cache_read_input_tokens", 0) or 0,
             "cache_creation_input_tokens": usage.get("cache_creation_input_tokens", 0) or 0,
+            "prompt_tokens": prompt_size(out),
             "cost_usd": out.get("total_cost_usd") or 0.0,
             # For diagnosing an odd answer afterwards (saved in <prefix>.usage.json; not summed).
             "cli": {k: out.get(k) for k in ("num_turns", "duration_ms", "stop_reason", "session_id") if k in out},
