@@ -13,6 +13,7 @@ from . import PIPELINE_VERSION, REPORT_SCHEMA_VERSION
 from .library import Library
 from .consolidate import load_consolidation, single
 from .schemas import ACTIONABLE, ASSESSED_KINDS, SUGGESTION_ORDER
+from .stages import models_label, recorded_models
 
 SEVERITY_W = {"high": 3, "medium": 2, "low": 1, "none": 0}
 IMPORTANCE_ORDER = {"headline": 0, "supporting": 1, "minor": 2}
@@ -207,7 +208,8 @@ def build_report_json(run, lib, runner, issues, tests, gaps) -> Dict[str, Any]:
         "run": {
             "date": utc_now(),
             "pipeline_version": PIPELINE_VERSION,
-            "model": runner.config.label,
+            "model": models_label(recorded_models(run.out)),
+            "models": recorded_models(run.out),
             "library_version": lib.version,
             "library_fingerprint": lib.fingerprint(),
             "output_dir": str(run.out),
@@ -348,7 +350,7 @@ def render_provenance(run, lib, runner) -> str:
         f"- Date: {utc_now()}",
         f"- Command: `{' '.join(sys.argv)}`",
         f"- Pipeline: {PIPELINE_VERSION}",
-        f"- LLM: {runner.config.label} (provider {runner.config.provider})",
+        f"- LLM: {models_label(recorded_models(run.out))}",
         f"- Risk library: v{lib.version}, fingerprint `{lib.fingerprint()}`",
         f"- Paper text: `{run.paper.source_path}`, {len(run.paper.text)} of {run.paper.full_chars} characters used, sha `{run.paper.text_sha}`",
         f"- LLM requests and responses: `{run.llm_dir}`",
@@ -379,7 +381,8 @@ def aggregate_run(run, lib: Library, runner, options) -> None:
         "schema_version": REPORT_SCHEMA_VERSION,
         "paper_id": run.paper.paper_id,
         "title": run.paper.title,
-        "model": runner.config.label,
+        "model": models_label(recorded_models(run.out)),
+        "models": recorded_models(run.out),
         "library_fingerprint": lib.fingerprint(),
         "summary": report["summary"],
         "timings_s": run.timings,

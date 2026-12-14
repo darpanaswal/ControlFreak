@@ -111,6 +111,71 @@ def clear_stage(run: Run, stage: str) -> None:
                 p.unlink()
 
 
+# --------------------------------------------------------------------------- which model answered
+
+# <run folder>/models.json: per LLM stage, the provider, model and effort that answered it. Saved answers are reused, so
+# without it a rerun with another model would quietly report the old model's answers as the new one's.
+MODELS = "models.json"
+SAVED_ANSWERS = {"extract": ("claims.jsonl", "llm/extract.response.json"), "judge": ("llm/judge_*.response.json", "judgements.jsonl"),
+                 "consolidate": ("llm/consolidate_*.response.json",)}
+
+
+def recorded_models(out: Path) -> Dict[str, Dict[str, Optional[str]]]:
+    """Stage -> {provider, model, effort} for the LLM stages with saved answers in a run folder."""
+    models: Dict[str, Dict[str, Optional[str]]] = {}
+    if (out / MODELS).exists():
+        models = json.loads((out / MODELS).read_text(encoding="utf-8"))
+    elif (out / "run_state.json").exists():  # made by version 1.0: one model per run, its effort not recorded
+        provider, _, model = str(json.loads((out / "run_state.json").read_text(encoding="utf-8")).get("model") or "").partition(":")
+        if model:
+            models = {stage: {"provider": provider, "model": model, "effort": None} for stage in SAVED_ANSWERS}
+    return {stage: models[stage] for stage, patterns in SAVED_ANSWERS.items()
+            if stage in models and any(any(out.glob(p)) for p in patterns)}
+
+
+def same_model(a: Dict[str, Optional[str]], b: Dict[str, Optional[str]]) -> bool:
+    """The same model at the same effort, through any provider (claude-code and api run the same Claude models)."""
+    return a["model"] == b["model"] and (None in (a["effort"], b["effort"]) or a["effort"] == b["effort"])
+
+
+def model_label(spec: Dict[str, Optional[str]]) -> str:
+    return f"{spec['provider']}:{spec['model']}" + (f", {spec['effort']} effort" if spec["effort"] else "")
+
+
+def models_label(models: Dict[str, Dict[str, Optional[str]]]) -> str:
+    """One label when a single model answered every stage, else one per stage."""
+    labels = {stage: model_label(spec) for stage, spec in models.items()}
+    if len(set(labels.values())) <= 1:
+        return next(iter(labels.values()), "")
+    return "; ".join(f"{stage}: {label}" for stage, label in labels.items())
+
+
+def check_models(runs: List[Tuple[Path, Path]], runner: LLMRunner, options: StageOptions) -> None:
+    """Refuse to continue a folder's finished work with another model, unless --from-stage says from where it answers.
+    `runs`: (paper, run folder) pairs. Raises PipelineError before any call or change."""
+    if options.from_stage is not None:
+        return
+    conflicts = []
+    for target, out in runs:
+        latest = list(recorded_models(out).items())[-1:]
+        conflicts += [f"{target}: {out} was made with {model_label(spec)}" for _, spec in latest if not same_model(spec, runner.config.spec)]
+    if conflicts:
+        raise PipelineError("\n  ".join([f"this run uses {model_label(runner.config.spec)}, but its output folder holds another model's answers:",
+                                         *conflicts]) + "\nTo continue that run, pass its --provider, --model and --effort. To diagnose the paper "
+                            "with this model too, write to another folder (--out or --out-root). To redo the work with this model, add "
+                            "--from-stage extract (or a later stage, to keep the answers before it).")
+
+
+def claim_stage(run: Run, stage: str, runner: LLMRunner) -> None:
+    """Before a stage's calls: record which model answers them. A stage is never answered by two models."""
+    models, spec = recorded_models(run.out), runner.config.spec
+    old = models.get(stage)
+    if old and not same_model(old, spec):
+        raise PipelineError(f"its {stage} step was partly answered by {model_label(old)}, not {model_label(spec)}: pass that model "
+                            f"to finish it, or --from-stage {stage} to redo it")
+    write_json(run.path(MODELS), {**models, stage: spec})
+
+
 # --------------------------------------------------------------------------- stage 1
 
 
@@ -676,6 +741,7 @@ def run_pipeline(targets: List[Path], lib: Library, runner: LLMRunner, options: 
     from .aggregate import aggregate_run  # noqa: PLC0415
 
     out_dirs = out_dirs or [None] * len(targets)
+    check_models([(Path(t), out or default_out_dir(Path(t))) for t, out in zip(targets, out_dirs)], runner, options)
     runs: List[Run] = []
     for target, out in zip(targets, out_dirs):
         run = Run(target=Path(target), out=out or default_out_dir(Path(target)))
@@ -694,7 +760,9 @@ def run_pipeline(targets: List[Path], lib: Library, runner: LLMRunner, options: 
             run.claims = guarded(run, "extract", lambda: list(read_jsonl(run.path("claims.jsonl")))) or []
             guarded(run, "extract", restore_extract_warnings, run, task, lib)
         else:
+            guarded(run, "extract", claim_stage, run, "extract", runner)
             tasks.append((run, task))
+    tasks = [t for t in tasks if t[0].failed is None]
     results = runner.run([t for _, t in tasks]) if tasks else {}
     for run, task in tasks:
         result, error = results[task.custom_id]
@@ -756,6 +824,8 @@ def run_pipeline(targets: List[Path], lib: Library, runner: LLMRunner, options: 
                 if task is None:
                     break
                 tasks.append((run, claim, task))
+    for run in {id(t[0]): t[0] for t in tasks}.values():
+        guarded(run, "judge", claim_stage, run, "judge", runner)
     tasks = [t for t in tasks if t[0].failed is None]
     results = runner.run([t for _, _, t in tasks]) if tasks else {}
     for run, claim, task in tasks:
@@ -775,6 +845,7 @@ def run_pipeline(targets: List[Path], lib: Library, runner: LLMRunner, options: 
             run.incomplete.append(claim["claim_id"])
             record = not_judged(claim, str(error))
         judged[id(run)][claim["claim_id"]] = record
+    live = [r for r in live if r.failed is None]
     for run in live:
         run.judgements = [judged[id(run)][c["claim_id"]] for c in run.claims if c["claim_id"] in judged[id(run)]]
         if run.judgements:
@@ -802,7 +873,9 @@ def run_pipeline(targets: List[Path], lib: Library, runner: LLMRunner, options: 
         if old.get("key") == key:  # same issues, claims and prompt: reuse
             run.consolidation = old
         else:
+            guarded(run, "consolidate", claim_stage, run, "consolidate", runner)
             ctasks.append((run, issues, task, key))
+    ctasks = [t for t in ctasks if t[0].failed is None]
     results = runner.run([t for _, _, t, _ in ctasks]) if ctasks else {}
     for run, issues, task, key in ctasks:
         result, error = results[task.custom_id]
@@ -846,7 +919,7 @@ def _finish(runs: List[Run], lib: Library, runner: LLMRunner, options: StageOpti
             "refused_claims": run.refused_claims,
             "warnings": run.warnings,
             "timings_s": run.timings,
-            "model": runner.config.label,
+            "model": models_label(recorded_models(run.out)) or runner.config.label,
             "library_version": lib.version,
             "library_fingerprint": lib.fingerprint(),
         })

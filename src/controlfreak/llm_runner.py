@@ -1,12 +1,13 @@
-"""Run batches of JSON-schema LLM requests. Claude is the LLM, in one of two ways:
+"""Run batches of JSON-schema LLM requests, through one of four providers (PROVIDERS):
 
-- claude-code: the default. Each request is one headless Claude Code call (`claude -p`,
-               controlfreak.claude_cli) on the user's own Claude Code login (a Claude
-               subscription, or whatever Claude Code is logged in with). No API key needed.
-- api:         Claude via the Anthropic API (controlfreak.anthropic_client), with ANTHROPIC_API_KEY.
+- claude-code: the default. Each request is one headless Claude Code call (`claude -p`, claude_cli) on the user's own
+               Claude Code login (a Claude subscription, or whatever Claude Code is logged in with). No API key needed.
+- codex:       OpenAI models, one headless Codex call per request (`codex exec`, codex_cli) on the user's Codex login.
+- antigravity: one headless Antigravity call per request (`agy`, antigravity_cli) on the user's Antigravity login.
+- api:         Claude via the Anthropic API (anthropic_client), with ANTHROPIC_API_KEY.
 
-Both run Claude Haiku 5.5 at medium effort by default, several calls in parallel, and fail,
-stop and resume the same way (claude_cli.CLIError kinds).
+Any model of the provider can be used at any of its effort levels; the defaults are in PROVIDERS and DEFAULT_EFFORT. All
+providers make several calls in parallel, and fail, stop and resume the same way (claude_cli.CLIError kinds).
 
 Every request and parsed response is kept next to the run, so each LLM step
 can be audited or replaced by a human-annotated answer.
@@ -15,38 +16,73 @@ can be audited or replaced by a human-annotated answer.
 from __future__ import annotations
 
 import json
+import os
 import threading
 import time
 from collections import deque
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
+from .claude_cli import DEFAULT, CLIError
 from .common import PipelineError, log, write_json
 from .common import JsonRequest
 from .common import parse_and_validate, validate
 
 
+@dataclass(frozen=True)
+class Provider:
+    service: str  # what its messages call it
+    check: str  # what to check when it cannot be used
+    default_model: Callable[[], str]  # the model when --model is not given
+
+
+def _codex_model() -> str:
+    from .codex_cli import default_model  # noqa: PLC0415
+
+    return default_model()
+
+
+def _antigravity_model() -> str:
+    from .antigravity_cli import default_model  # noqa: PLC0415
+
+    return default_model()
+
+
+DEFAULT_MODEL, DEFAULT_EFFORT = "claude-haiku-5-5", "medium"  # Claude's default model; every provider's default effort
+PROVIDERS = {
+    "claude-code": Provider("Claude", "`claude` is logged in (run `claude` once) and can use the model", lambda: DEFAULT_MODEL),
+    "codex": Provider("Codex", "`codex` is installed and logged in (`codex login`) and can use the model", _codex_model),
+    "antigravity": Provider("Antigravity", "`agy` is installed and logged in (run `agy` once) and can use the model", _antigravity_model),
+    "api": Provider("Claude", "ANTHROPIC_API_KEY is set to a key with credit that can use the model", lambda: DEFAULT_MODEL),
+}
+
+
 class CallsStopped(PipelineError):
-    """The run stopped before all calls were made: the Claude usage limit was reached, or the login or model cannot be
-    used. Every finished call is saved; running the same command again continues where it stopped."""
+    """The run stopped before all calls were made: the provider's usage limit was reached (usage_limit), the login
+    cannot be used (auth), or there is no such model or effort level (config). Every finished call is saved; running
+    the same command again (for config, with another model or effort) continues where it stopped."""
 
     def __init__(self, reason: str, kind: str, pending: int, reset_at: Optional[float] = None, provider: str = "claude-code"):
         self.kind, self.pending, self.reset_at = kind, pending, reset_at
+        service, check = PROVIDERS[provider].service, PROVIDERS[provider].check
         when = f" (it resets around {time.strftime('%Y-%m-%d %H:%M', time.localtime(reset_at))})" if reset_at else ""
         if kind == "usage_limit":
-            hint = (f"The Claude usage limit was reached{when}. {pending} call(s) not made yet. Every finished call is saved: "
+            hint = (f"The {service} usage limit was reached{when}. {pending} call(s) not made yet. Every finished call is saved: "
                     "run the same command again after the reset to continue (add --wait-on-limit to wait automatically).")
+        elif kind == "config":
+            hint = (f"{service} cannot run this model at this effort level: {reason}. Choose another --model or --effort "
+                    f"(--effort {DEFAULT} sends none, for a model without effort levels). {pending} call(s) not made yet.")
         else:
-            fix = ("ANTHROPIC_API_KEY is set to a key with credit that can use the model" if provider == "api" else
-                   "`claude` is logged in (run `claude` once) and can use the model")
-            hint = f"Claude cannot be used: {reason}. Check {fix}, then run the same command again. {pending} call(s) not made yet."
+            hint = f"{service} cannot be used: {reason}. Check {check}, then run the same command again. {pending} call(s) not made yet."
         super().__init__(hint)
 
 
 # Waits before calling again after a transient failure (overload, server error, network, crash, timeout). The CLI has
 # already retried quickly inside the call; these longer waits ride out an outage. After the last, the call has failed.
 TRANSIENT_WAITS = (30, 120, 600)
+# Failures (CLIError kinds) that every further call would hit too, so the run stops.
+STOPPING = ("usage_limit", "auth", "config")
 
 
 def cache_group(task: "LLMTask") -> str:
@@ -69,20 +105,24 @@ class LLMTask:
         return self.prefix.with_name(self.prefix.name + ".response.json")
 
 
-PROVIDERS = ("claude-code", "api")
-DEFAULT_MODEL, DEFAULT_EFFORT = "claude-haiku-5-5", "medium"
-
-
 @dataclass
 class RunnerConfig:
     provider: str = "claude-code"
-    model: Optional[str] = None  # DEFAULT_MODEL when None
-    effort: Optional[str] = None  # DEFAULT_EFFORT when None
+    model: Optional[str] = None  # the provider's default when None
+    effort: Optional[str] = None  # DEFAULT_EFFORT when None; claude_cli.DEFAULT sends no effort
     fallbacks: bool = True
-    max_tokens: Optional[int] = None  # anthropic default (32000) when None
+    max_tokens: Optional[int] = None  # api only; by effort when None (anthropic_client)
     workers: int = 8
     save_requests: bool = True
-    wait_on_limit: bool = False  # at the Claude usage limit, wait for the reset and continue instead of stopping
+    wait_on_limit: bool = False  # at the usage limit, wait for the reset and continue instead of stopping
+
+    def __post_init__(self) -> None:
+        if self.provider == "antigravity" and self.model:  # `agy models` lists <model>-<effort> names
+            from .antigravity_cli import split_model  # noqa: PLC0415
+
+            model, effort = split_model(self.model)
+            if effort and self.effort in (None, effort):
+                self.model, self.effort = model, effort
 
     @property
     def label(self) -> str:
@@ -90,11 +130,14 @@ class RunnerConfig:
 
     @property
     def resolved_model(self) -> str:
-        return self.model or DEFAULT_MODEL
+        if self.model is None:  # looked up once: it can take a call to the CLI
+            self.model = PROVIDERS[self.provider].default_model()
+        return self.model
 
     @property
-    def resolved_max_tokens(self) -> int:
-        return self.max_tokens or 32000
+    def spec(self) -> Dict[str, str]:
+        """What answers the calls, as recorded next to a paper's results."""
+        return {"provider": self.provider, "model": self.resolved_model, "effort": self.resolved_effort}
 
     @property
     def resolved_effort(self) -> str:
@@ -117,18 +160,26 @@ class LLMRunner:
                 from .anthropic_client import ClaudeClient  # noqa: PLC0415
 
                 self._client = ClaudeClient(model=cfg.resolved_model, effort=cfg.resolved_effort,
-                                            max_tokens=cfg.resolved_max_tokens, fallbacks=cfg.fallbacks)
+                                            max_tokens=cfg.max_tokens, fallbacks=cfg.fallbacks)
             elif cfg.provider == "claude-code":
                 from .claude_cli import ClaudeCLIClient  # noqa: PLC0415
 
                 self._client = ClaudeCLIClient(model=cfg.resolved_model, effort=cfg.resolved_effort)
+            elif cfg.provider == "codex":
+                from .codex_cli import CodexClient  # noqa: PLC0415
+
+                self._client = CodexClient(model=cfg.resolved_model, effort=cfg.resolved_effort)
+            elif cfg.provider == "antigravity":
+                from .antigravity_cli import AntigravityClient  # noqa: PLC0415
+
+                self._client = AntigravityClient(model=cfg.resolved_model, effort=cfg.resolved_effort)
             else:
                 raise PipelineError(f"provider {cfg.provider!r} has no client")
         return self._client
 
     def run(self, tasks: List[LLMTask]) -> Dict[str, Tuple[Optional[Dict[str, Any]], Optional[str]]]:
         """Returns {custom_id: (result, error)}. Results already on disk are reused. Raises CallsStopped at the usage
-        limit (unless wait_on_limit) or when the login cannot be used: never a partial result."""
+        limit (unless wait_on_limit) or when the login or model cannot be used: never a partial result."""
         results: Dict[str, Tuple[Optional[Dict[str, Any]], Optional[str]]] = {}
         todo: List[LLMTask] = []
         for task in tasks:
@@ -165,10 +216,8 @@ class LLMRunner:
         return results
 
     def _run_calls(self, todo: List[LLMTask], results: Dict[str, Tuple[Optional[Dict[str, Any]], Optional[str]]]):
-        """Make the calls; returns the CLIError that stopped them (usage limit, login), or None."""
-        from .claude_cli import CLIError  # noqa: PLC0415
-
-        log(f"llm: {len(todo)} request(s) to {self.config.label}")
+        """Make the calls; returns the CLIError that stopped them (STOPPING), or None."""
+        log(f"llm: {len(todo)} request(s) to {self.config.label} (effort {self.config.resolved_effort})")
         stop = threading.Event()
         stopped: List[Any] = []
 
@@ -180,7 +229,7 @@ class LLMRunner:
                     result, usage = self.client.complete_json(task.request)
                     return task, result, None, usage, True
                 except CLIError as exc:
-                    if exc.kind in ("usage_limit", "auth"):
+                    if exc.kind in STOPPING:
                         stop.set()
                         stopped.append(exc)
                         return task, None, None, {}, False
@@ -204,8 +253,10 @@ class LLMRunner:
             for key in ("input_tokens", "output_tokens", "cached_input_tokens", "cache_creation_input_tokens", "cost_usd"):
                 self.usage[key] += usage.get(key, 0)
             if usage:
-                # The whole prompt, however it was billed (fresh, written to the cache, or read from it).
-                usage = {**usage, "prompt_tokens": sum(usage.get(k, 0) or 0 for k in ("input_tokens", "cached_input_tokens", "cache_creation_input_tokens")),
+                # The whole prompt, however it was billed (fresh, written to the cache, or read from it). A client whose
+                # CLI adds its own text to the prompt reports the size without it.
+                usage = {**usage, "prompt_tokens": usage.get("prompt_tokens") or sum(
+                             usage.get(k, 0) or 0 for k in ("input_tokens", "cached_input_tokens", "cache_creation_input_tokens")),
                          "prompt_chars": len(task.request.system) + len(task.request.user)}
                 self.task_usage[task.custom_id] = usage
                 self.usage["max_prompt_tokens"] = max(self.usage["max_prompt_tokens"], usage["prompt_tokens"])
@@ -260,16 +311,26 @@ class LLMRunner:
         return stopped[0] if stopped else None
 
     def preflight(self) -> None:
-        """Check the provider can be called at all (login, model) before any work. Raises CallsStopped."""
-        from .claude_cli import CLIError  # noqa: PLC0415
-
+        """Check the provider can be called at all (login, model, effort) before any work. Raises CallsStopped."""
+        if os.environ.get("CODEX_SANDBOX_NETWORK_DISABLED"):
+            raise PipelineError("this command is running inside Codex's sandbox, which has no network access, so no model can be "
+                                "called: run it outside the sandbox (in Codex, with escalated permissions)")
         check = getattr(self.client, "preflight", None)
         if check is None:
             return
         try:
-            check()
+            try:
+                check()
+            except CLIError as exc:
+                if exc.kind != "config" or self.config.effort is not None:
+                    raise
+                # The user named no effort, and the model may have no levels, or not the default one.
+                self.client.effort = DEFAULT
+                check()
+                self.config.effort = DEFAULT
+                log(f"llm: {self.config.label} has no effort level {DEFAULT_EFFORT!r}; using the model's own default")
         except CLIError as exc:
-            if exc.kind in ("usage_limit", "auth"):
+            if exc.kind in STOPPING:
                 raise CallsStopped(str(exc), exc.kind, 0, exc.reset_at, self.config.provider) from exc
             log(f"llm: preflight call failed ({exc}); continuing")
 

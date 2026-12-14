@@ -10,23 +10,29 @@ Paper: [Is AI Interpretability Out of Control? Mapping and Auditing Methodologic
 Risks](https://arxiv.org/abs/2612.10031) · Project page:
 [darpanaswal.github.io/projects/controlfreak](https://darpanaswal.github.io/projects/controlfreak/)
 
-It runs on Claude: through your Claude Code login (a Claude subscription works,
-no API key needed), or through the Anthropic API.
+It runs on the login of the coding agent you already use: Claude Code, Codex or
+Antigravity (no API key needed), or on the Anthropic API. Any model of the
+provider can be used, at any of its reasoning effort levels.
 
 ## Install
 
 ```bash
 pip install git+https://github.com/darpanaswal/ControlFreak.git   # or: pip install .  in a clone of this repository
 pip install anthropic                                             # only for --provider api
-controlfreak install                                              # the Claude Code skill (optional)
+controlfreak install                                              # the skill, for each agent found (optional)
 ```
 
 The default provider calls `claude -p`, so [Claude Code](https://claude.com/claude-code)
-must be installed and logged in (run `claude` once).
+must be installed and logged in (run `claude` once). The others need their own
+command-line tool installed and logged in: `codex` for `--provider codex`, `agy`
+for `--provider antigravity`. When several copies are installed (the desktop app
+and editor extensions bring their own), the newest is used; set `CLAUDE_BIN`,
+`CODEX_BIN` or `AGY_BIN` to choose one.
 
 ## Use
 
-From Claude Code, with the skill installed, in the folder that holds the paper:
+From Claude Code, Codex or Antigravity, with the skill installed, in the folder
+that holds the paper:
 
 > Diagnose the paper paper.pdf
 
@@ -48,18 +54,37 @@ given at once. Output goes to `<stem>_controlfreak/` next to a paper file
 command again only makes the missing calls, so `--report` after `--analysis`
 only adds steps 5 and 6.
 
-### Providers
+### Providers, models and effort
 
-| `--provider` | Calls Claude through | Needs |
-|---|---|---|
-| `claude-code` (default) | `claude -p`, one headless call per request | a logged-in Claude Code |
-| `api` | the Anthropic API | `ANTHROPIC_API_KEY`, `pip install anthropic` |
+| `--provider` | Calls the model through | Needs | Default model |
+|---|---|---|---|
+| `claude-code` (default) | `claude -p`, one headless call per request | a logged-in Claude Code | Claude Haiku 5.5 |
+| `codex` | `codex exec`, one headless call per request | a logged-in Codex CLI | the model Codex is set to |
+| `antigravity` | `agy`, one headless call per request | a logged-in Antigravity CLI | the model Antigravity is set to |
+| `api` | the Anthropic API | `ANTHROPIC_API_KEY`, `pip install anthropic` | Claude Haiku 5.5 |
 
-Both use Claude Haiku 5.5 at medium reasoning effort (`--model`, `--effort` to
-change), make up to 8 calls in parallel (`--workers`), and cache each paper's
-text across its judge calls. At a usage limit, or when the login or key cannot
-be used, the run stops with exit status 75. Run the same command again to
-continue, or add `--wait-on-limit` to wait for the reset.
+`--model` takes any model of the provider, named as its own tool names it
+(`claude-opus-5-5`, `gpt-6-luna`, `gemini-4-hydrogen`, ...). `--effort` takes
+any reasoning effort level of that model (`low`, `medium`, `high`, `xhigh`,
+`max`, ...; default `medium`), or `default` to send none. A model or effort
+level the provider does not have stops the run before any work, with exit
+status 2 and the levels that exist when the provider lists them. The results in
+the paper were made with Claude Haiku 5.5 at medium effort; other models have
+not been evaluated with ControlFreak.
+
+Every provider makes up to 8 calls in parallel (`--workers`). A paper's text
+comes first in each of its judge prompts, so a provider that caches prompt
+prefixes can reuse it; how much it caches depends on the provider and its
+version (Codex, for one, caches only calls with the same answer format, which
+judge calls do not share). At a usage limit, or when the login or key cannot be used, the run stops with exit
+status 75. Run the same command again to continue, or add `--wait-on-limit` to
+wait for the reset.
+
+Each run folder records in `models.json` which provider, model and effort
+answered each step, and the report names them. Finished work is reused, so a
+folder made with one model is not silently continued with another: the run
+stops and asks for the same `--model` and `--effort`, another `--out`, or
+`--from-stage` to redo the work from that step with the new model.
 
 To check the claims by hand before they are judged, run with
 `--stop-after extract`, edit `claims.jsonl`, then run again: edited claims are
@@ -72,7 +97,7 @@ routed and judged again.
 | [`prompts/`](prompts/) | The system instructions of the three LLM steps, and [`full/`](prompts/full/) with what the model receives. See [`prompts/README.md`](prompts/README.md). |
 | [`library/`](library/) | The findings library: [`taxonomy.yaml`](library/taxonomy.yaml) (method families, claim types, risks with their general controls) and [`sources/`](library/sources/) (one file per source paper, with its findings). |
 | [`src/controlfreak/`](src/controlfreak/) | The code. |
-| [`skill/`](skill/) | The Claude Code skill. |
+| [`skill/`](skill/) | The skill, for Claude Code, Codex and Antigravity (`controlfreak install [claude-code] [codex] [antigravity]`). |
 | [`corpus/`](corpus/) | Not part of the agent: the instructions that selected the 1,993 papers of the paper's corpus. |
 | [`tests/`](tests/) | Offline tests (no model calls): `python3 -m unittest discover -s tests`. |
 

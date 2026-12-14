@@ -11,17 +11,28 @@ checkout of its repository without the package installed, run `python3 -m contro
 (`pip install git+https://github.com/darpanaswal/ControlFreak.git`, then `controlfreak install`).
 
 ControlFreak makes every model call itself: claim extraction, one judgement per empirical claim and
-one consolidation call per paper, with Claude Haiku 5.5 at medium reasoning effort. Routing claims to
-candidate risks, retrieving findings from the library and writing the report are deterministic code.
-Do not answer its requests yourself, and do not edit its request or response files.
+one consolidation call per paper. Routing claims to candidate risks, retrieving findings from the
+library and writing the report are deterministic code. Do not answer its requests yourself, and do not
+edit its request or response files.
 
-## Choose how it calls Claude
+## Choose the provider, model and effort
 
-- Default (`--provider claude-code`): each call is a headless `claude -p` on the user's own Claude Code
-  login, e.g. a Claude subscription. No API key is needed.
-- `--provider api`: the Anthropic API, billed to `ANTHROPIC_API_KEY`. Use it only when the user asks
-  for the API, or when `claude` cannot be used and `ANTHROPIC_API_KEY` is set. It needs
-  `pip install anthropic`.
+Use the provider of the tool you are running in, so the calls go through the login the user already has:
+
+- In Claude Code: the default, `--provider claude-code` (one headless `claude -p` call per request).
+- In Codex: `--provider codex` (one headless `codex exec` call per request). Codex's sandbox has no network, so run
+  the command outside it: ask for escalated permissions (it also writes to `~/.codex`). If it reports that
+  it runs inside Codex's sandbox, that is the reason.
+- In Antigravity: `--provider antigravity` (one headless `agy` call per request).
+- `--provider api`: the Anthropic API, billed to `ANTHROPIC_API_KEY`. Use it only when the user asks for
+  the API. It needs `pip install anthropic`.
+
+Without `--model` and `--effort`, it uses Claude Haiku 5.5 (with `claude-code` and `api`) or the model the
+user's Codex or Antigravity is set to, at medium reasoning effort. If the user names a model or an
+effort level, pass it on as given: `--model <name as the provider's own tool spells it>`,
+`--effort <low | medium | high | xhigh | max | ...>`, or `--effort default` for the model's own default.
+Do not choose a model or effort level yourself. The results in the ControlFreak paper were made with
+Claude Haiku 5.5 at medium effort.
 
 ## Choose the mode
 
@@ -39,10 +50,12 @@ Do not answer its requests yourself, and do not edit its request or response fil
 2. Read how it ended. Finished calls are always kept, and running the same command again makes only
    the missing ones:
    - exit status 0: done.
-   - exit status 75, `STOPPED`: the Claude usage limit was reached, or Claude cannot be used (not logged
-     in, no API credit, or the model is unavailable). Tell the user the message (it gives the reset
-     time). Do not loop: run the same command again only after the reset, or once the user has fixed
-     the login or key.
+   - exit status 75, `STOPPED`: the provider's usage limit was reached, or it cannot be used (not logged
+     in, no API credit). Tell the user the message (it gives the reset time). Do not loop: run the same
+     command again only after the reset, or once the user has fixed the login or key.
+   - exit status 2, `error`: the command must change. The model or effort level does not exist for the
+     provider, or the output folder holds answers made with another model (the message says how to
+     continue). Tell the user; do not pick another model or effort yourself.
    - exit status 1, `incomplete`: the claims it lists as "not judged" had a failed call. Run the same
      command once more to judge them.
    - `FAILED` for a paper: its text cannot be used (no PDF, no text layer, abstract only) or it hit an

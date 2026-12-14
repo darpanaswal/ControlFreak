@@ -4,12 +4,14 @@
     controlfreak --report PAPER...       steps 1-6: the above, then the consolidated, prioritised report
     controlfreak instructions STAGE      print the system instructions of an LLM stage (extract, judge, consolidate)
     controlfreak library                 validate the findings library and rebuild library/index.json
-    controlfreak install                 install the Claude Code skill (ask Claude Code: "Diagnose the paper X.pdf")
+    controlfreak install                 install the skill for Claude Code, Codex and Antigravity (ask your agent:
+                                         "Diagnose the paper X.pdf")
 
-PAPER is a PDF, a text file, or a folder holding paper.pdf or paper.txt. Each call to Claude is made through your
-Claude Code login (`--provider claude-code`, the default: a Claude subscription works, no API key) or through the
-Anthropic API (`--provider api`, with ANTHROPIC_API_KEY). Finished work is kept: running the same command again makes
-only the missing calls, so `--report` after `--analysis` only adds steps 5 and 6.
+PAPER is a PDF, a text file, or a folder holding paper.pdf or paper.txt. The model is called through your Claude Code
+login (`--provider claude-code`, the default), your Codex login (`codex`), your Antigravity login (`antigravity`), or
+the Anthropic API (`api`, with ANTHROPIC_API_KEY); `--model` and `--effort` take any model and effort level of the
+provider. Finished work is kept: running the same command again makes only the missing calls, so `--report` after
+`--analysis` only adds steps 5 and 6.
 """
 
 from __future__ import annotations
@@ -19,8 +21,11 @@ import json
 import shutil
 import sys
 from pathlib import Path
-from typing import List, Optional, Sequence
+from typing import Callable, Dict, List, NamedTuple, Optional, Sequence
 
+from .claude_cli import DEFAULT, claude_bin
+from .codex_cli import codex_bin
+from .antigravity_cli import agy_bin
 from .common import PACKAGE_DIR, REPO_ROOT, PipelineError, log
 from .library import LIBRARY_DIR, library_summary, load_library, write_index
 from .llm_runner import DEFAULT_EFFORT, DEFAULT_MODEL, PROVIDERS, CallsStopped, LLMRunner, RunnerConfig
@@ -87,6 +92,8 @@ def cmd_run(args: argparse.Namespace) -> int:
         runner.preflight()
         runs = run_pipeline(targets, lib, runner, options, out_dirs=out_dirs, stop_after=stop_after)
     except CallsStopped as exc:
+        if exc.kind == "config":  # the same command would stop again
+            raise
         print(f"\nSTOPPED: {exc}", file=sys.stderr)
         return EXIT_STOPPED
     return report_runs(runs, "report" if stop_after is None else "analysis")
@@ -141,24 +148,55 @@ def skill_source() -> Path:
     return installed if installed.is_file() else REPO_ROOT / "skill" / "SKILL.md"
 
 
-def skill_dir() -> Path:
-    return Path.home() / ".claude" / "skills" / SKILL_NAME
+class Agent(NamedTuple):
+    title: str
+    skills: str  # its folder of personal skills, under the home folder
+    binary: Callable[[], str]  # raises PipelineError when it is not installed
+
+
+AGENTS: Dict[str, Agent] = {
+    "claude-code": Agent("Claude Code", ".claude/skills", claude_bin),
+    "codex": Agent("Codex", ".agents/skills", codex_bin),
+    "antigravity": Agent("Antigravity", ".gemini/config/skills", agy_bin),
+}
+
+
+def skill_dir(agent: str) -> Path:
+    return Path.home() / AGENTS[agent].skills / SKILL_NAME
+
+
+def chosen_agents(args: argparse.Namespace) -> List[str]:
+    unknown = [a for a in args.agent if a not in AGENTS]
+    if unknown:
+        raise PipelineError(f"unknown agent {', '.join(unknown)} (choose from {', '.join(AGENTS)})")
+    return args.agent
+
+
+def is_installed(agent: str) -> bool:
+    try:
+        return bool(AGENTS[agent].binary())
+    except PipelineError:
+        return False
 
 
 def cmd_install(args: argparse.Namespace) -> int:
-    folder = skill_dir()
-    folder.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(skill_source(), folder / "SKILL.md")
-    print(f"installed for Claude Code: {folder / 'SKILL.md'}")
-    print('\nStart Claude Code (claude) in the folder that holds the paper and ask:\n    Diagnose the paper <file name of the PDF>')
+    agents = chosen_agents(args) or [a for a in AGENTS if is_installed(a)] or ["claude-code"]
+    for agent in agents:
+        folder = skill_dir(agent)
+        folder.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(skill_source(), folder / "SKILL.md")
+        print(f"installed for {AGENTS[agent].title}: {folder / 'SKILL.md'}")
+    print(f"\nStart {' or '.join(AGENTS[a].title for a in agents)} in the folder that holds the paper and ask:\n"
+          "    Diagnose the paper <file name of the PDF>")
     return 0
 
 
 def cmd_uninstall(args: argparse.Namespace) -> int:
-    folder = skill_dir()
-    if (folder / "SKILL.md").exists():
-        shutil.rmtree(folder)
-        print(f"removed {folder}")
+    for agent in chosen_agents(args) or list(AGENTS):
+        folder = skill_dir(agent)
+        if (folder / "SKILL.md").exists():
+            shutil.rmtree(folder)
+            print(f"removed {folder}")
     return 0
 
 
@@ -181,15 +219,18 @@ def build_parser() -> argparse.ArgumentParser:
                                  "<folder>/controlfreak/ for a folder.")
     p.add_argument("--out-root", help="Write each paper's output under this folder, in a folder named after the paper.")
     g = p.add_argument_group("model")
-    g.add_argument("--provider", choices=PROVIDERS, default="claude-code",
+    g.add_argument("--provider", choices=list(PROVIDERS), default="claude-code",
                    help="claude-code (default): `claude -p` on your Claude Code login, e.g. a Claude subscription; "
+                        "codex: `codex exec` on your Codex login; antigravity: `agy` on your Antigravity login; "
                         "api: the Anthropic API with ANTHROPIC_API_KEY (pip install anthropic).")
-    g.add_argument("--model", default=None, help=f"Claude model (default: {DEFAULT_MODEL}).")
-    g.add_argument("--effort", default=None, help=f"Reasoning effort (default: {DEFAULT_EFFORT}).")
+    g.add_argument("--model", default=None, help=f"Any model of the provider, by the name its own tool uses (default: {DEFAULT_MODEL}; "
+                                                 "for codex and antigravity, the model that tool is set to).")
+    g.add_argument("--effort", default=None, help="Any reasoning effort level of the model, e.g. low, medium, high, xhigh, max "
+                                                  f"(default: {DEFAULT_EFFORT}); `{DEFAULT}` sends none, so the model's own default applies.")
     g.add_argument("--workers", type=int, default=8, help="Calls in parallel.")
     g.add_argument("--wait-on-limit", action="store_true",
-                   help="At the Claude usage limit, wait for the reset and continue (default: stop; rerun to continue).")
-    g.add_argument("--max-tokens", type=int, default=None, help="api: max output tokens per call, thinking included (default: 32000).")
+                   help="At the usage limit, wait for the reset and continue (default: stop; rerun to continue).")
+    g.add_argument("--max-tokens", type=int, default=None, help="api: max output tokens per call, thinking included (default: 32000, more at effort high and above).")
     g.add_argument("--no-fallbacks", action="store_true", help="api: turn off the server-side refusal fallback.")
     g = p.add_argument_group("stages")
     g.add_argument("--stop-after", choices=STAGES[:-1], help="Stop after this step (e.g. extract, to check the claims by hand "
@@ -208,8 +249,11 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--page", metavar="HTML", help="Also write a browsable page of the library.")
     p.set_defaults(func=cmd_library)
 
-    sub.add_parser("install", help="Install the Claude Code skill.").set_defaults(func=cmd_install)
-    sub.add_parser("uninstall", help="Remove the Claude Code skill.").set_defaults(func=cmd_uninstall)
+    for name, func, what in (("install", cmd_install, "Install the skill (default: for each of these tools found on this computer)."),
+                             ("uninstall", cmd_uninstall, "Remove the skill (default: from all of them).")):
+        p = sub.add_parser(name, help=what, description=what)
+        p.add_argument("agent", nargs="*", metavar="AGENT", help=f"Only for these: {', '.join(AGENTS)}.")
+        p.set_defaults(func=func)
     return parser
 
 

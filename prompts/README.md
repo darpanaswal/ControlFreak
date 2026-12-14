@@ -39,6 +39,13 @@ prints one of them.
 - **Step 5.** The user message is the claims and every open risk with its
   judgement, severity and priority. It does not include the paper.
 
+With `--provider antigravity`, which has no system prompt of its own, the
+instructions are given to a one-tool agent, followed by
+[`antigravity_answer.md`](antigravity_answer.md), so the answer comes only
+through that tool. With `--provider codex` and `--provider api`, the answer
+schema is made strict (every field required, no other field allowed), as their
+structured outputs require.
+
 The answer schemas, which constrain each answer, are in
 [`src/controlfreak/schemas.py`](../src/controlfreak/schemas.py).
 
