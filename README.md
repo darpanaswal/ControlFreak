@@ -137,3 +137,7 @@ If you use ControlFreak, its taxonomy or its library, please cite:
   url           = {https://arxiv.org/abs/2612.10031}
 }
 ```
+
+## License
+
+[MIT](LICENSE).

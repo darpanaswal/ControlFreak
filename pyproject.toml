@@ -7,6 +7,7 @@ name = "controlfreak"
 version = "1.0.0"
 description = "Claim-level falsification of interpretability papers against a library of methodological risks and controls, as a command-line tool and a skill for Claude Code, Codex and Antigravity."
 readme = "README.md"
+license = { text = "MIT" }
 requires-python = ">=3.9"
 dependencies = ["pyyaml>=5.4", "pymupdf>=1.24"]
 
